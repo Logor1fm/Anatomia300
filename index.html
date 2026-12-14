@@ -1,0 +1,1705 @@
+```html
+<!DOCTYPE html>
+<html lang="kk" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оқушылардың физиологиялық дамуы — Онлайн Тест (300 сұрақ)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for high scores -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand / Logo -->
+            <button onclick="navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-primary-500/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight text-slate-900 dark:text-white">Жас ерекшелік физиологиясы</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">300 сұрақтық интерактивті платформа</p>
+                </div>
+            </button>
+
+            <!-- Navigation Pills & Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="navigate('home')" id="nav-home" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Бөлімдер</span>
+                </button>
+                <button onclick="navigate('bank')" id="nav-bank" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Сұрақтар базасы (300)</span>
+                </button>
+                <button onclick="startSpecialQuiz('bookmarks')" id="nav-bookmarks" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 relative">
+                    <i data-lucide="bookmark" class="w-4 h-4 text-amber-500"></i>
+                    <span class="hidden sm:inline">Таңдаулы</span>
+                    <span id="header-bookmark-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">0</span>
+                </button>
+                <button onclick="startSpecialQuiz('mistakes')" id="nav-mistakes" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5 relative">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i>
+                    <span class="hidden sm:inline">Қателер</span>
+                    <span id="header-mistake-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">0</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" aria-label="Түнгі/Күндізгі режим" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ==================== VIEW 1: DASHBOARD / HOME ==================== -->
+        <section id="view-home" class="fade-in space-y-8">
+            <!-- Hero & Stats Banner -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 dark:bg-primary-950/70 text-primary-700 dark:text-primary-300 text-xs font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-primary-600 animate-pulse"></span>
+                            Оқушылардың физиологиялық дамуы • Толық 300 сұрақ
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                            Біліміңізді кәсіби деңгейде тексеріңіз
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Барлық 300 тест сұрағы 50 сұрақтан 6 тематикалық бөлімге бөлінген. Әр сұраққа күрделі балама жауаптар мен физиологиялық түсіндірмелер қосылған.
+                        </p>
+                    </div>
+
+                    <!-- Quick Action Buttons -->
+                    <div class="flex flex-wrap sm:flex-nowrap gap-3">
+                        <button onclick="startMixedExam(50)" class="flex-1 sm:flex-initial px-5 py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm shadow-lg shadow-primary-600/25 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="shuffle" class="w-4 h-4"></i>
+                            Кездейсоқ 50 сұрақ
+                        </button>
+                        <button onclick="startMixedExam(300)" class="flex-1 sm:flex-initial px-5 py-3.5 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+                            Мега-тест (300)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Overall Progress Metrics -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                            <span>Меңгерілген сұрақтар</span>
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white">
+                            <span id="stat-mastered">0</span><span class="text-sm font-normal text-slate-400"> / 300</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-2 overflow-hidden">
+                            <div id="stat-mastered-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                            <span>Дәлдік көрсеткіші</span>
+                            <i data-lucide="target" class="w-4 h-4 text-primary-500"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900 dark:text-white" id="stat-accuracy">0%</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" id="stat-attempts-text">0 рет жауап берілді</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                            <span>Қатемен жұмыс</span>
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-500"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-rose-600 dark:text-rose-400" id="stat-mistakes">0</div>
+                        <button onclick="startSpecialQuiz('mistakes')" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline mt-1 inline-flex items-center gap-1">
+                            Қателерді пысықтау →
+                        </button>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+                            <span>Таңдаулы сұрақтар</span>
+                            <i data-lucide="bookmark" class="w-4 h-4 text-amber-500"></i>
+                        </div>
+                        <div class="text-2xl font-extrabold text-amber-600 dark:text-amber-400" id="stat-bookmarks">0</div>
+                        <button onclick="startSpecialQuiz('bookmarks')" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline mt-1 inline-flex items-center gap-1">
+                            Сақталғандарды ашу →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mode Selector Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Тест бөлімдері (50 сұрақтан)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Алдымен режимді таңдап, кез келген бөлімді бастаңыз</p>
+                </div>
+
+                <!-- Practice vs Exam Mode Toggle -->
+                <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800 self-start sm:self-auto">
+                    <button id="mode-btn-practice" onclick="setGlobalMode('practice')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Оқу режимі (Түсіндірмемен)
+                    </button>
+                    <button id="mode-btn-exam" onclick="setGlobalMode('exam')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center gap-1.5">
+                        <i data-lucide="timer" class="w-4 h-4"></i>
+                        Емтихан режимі (50 мин)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6 Blocks Grid (50 questions each) -->
+            <div id="blocks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Reset Progress Footer -->
+            <div class="flex justify-end pt-2">
+                <button onclick="confirmResetProgress()" class="text-xs text-slate-400 hover:text-rose-500 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    Барлық статистиканы нөлдеу
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: QUIZ RUNNER ==================== -->
+        <section id="view-quiz" class="hidden fade-in">
+            <!-- Top Quiz Control Bar -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 mb-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button onclick="exitQuiz()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors" title="Шығу">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-title" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">1-бөлім</span>
+                            <span id="quiz-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">Оқу режимі</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Сұрақ <span id="quiz-current-num" class="font-bold text-slate-800 dark:text-slate-200">1</span> / <span id="quiz-total-num">50</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timer & Lifelines -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Timer -->
+                    <div id="quiz-timer-box" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                        <i data-lucide="clock" class="w-4 h-4 text-primary-500"></i>
+                        <span id="quiz-timer">50:00</span>
+                    </div>
+
+                    <!-- 50/50 Lifeline (Practice Mode) -->
+                    <button id="btn-lifeline-5050" onclick="useLifeline5050()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 text-xs font-bold flex items-center gap-1.5 transition-all" title="Екі қате жауапты алып тастау">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>50/50 (<span id="lifeline-count">3</span>)</span>
+                    </button>
+
+                    <!-- Finish Quiz Button -->
+                    <button onclick="finishQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        Аяқтау
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Quiz Layout: Question Card + Navigator Sidebar -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Question Card (8 cols) -->
+                <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                    <!-- Question Header Meta -->
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="question-original-id" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-400">
+                            Базадағы №1 сұрақ
+                        </span>
+                        <button id="btn-bookmark-current" onclick="toggleBookmarkCurrent()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            <span>Сақтау</span>
+                        </button>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                        Сұрақ мәтіні осында жүктеледі...
+                    </h3>
+
+                    <!-- 4 Options List -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Explanation Box (Shown in Practice Mode after answering) -->
+                    <div id="explanation-box" class="hidden rounded-2xl p-4 sm:p-5 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 space-y-1.5">
+                        <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            <span>Физиологиялық түсіндірме:</span>
+                        </div>
+                        <p id="explanation-text" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Bottom Navigation Controls -->
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2 transition-colors">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            Алдыңғы
+                        </button>
+
+                        <span class="hidden sm:inline text-xs text-slate-400">
+                            Пернетақта: <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">1-4</kbd> жауап, <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700">← →</kbd> ауысу
+                        </span>
+
+                        <button id="btn-next-q" onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-md shadow-primary-600/20 flex items-center gap-2 transition-all">
+                            Келесі
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question Grid Navigator (4 cols) -->
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Сұрақтар картасы</h4>
+                        <span id="navigator-answered-count" class="text-xs font-semibold text-slate-500">0 / 50</span>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap gap-3 text-[11px] text-slate-500 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Дұрыс</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Қате</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-primary-500"></span> Белгіленген</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700"></span> Бос</span>
+                    </div>
+
+                    <!-- Grid of numbers -->
+                    <div id="question-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Buttons injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: RESULTS SCREEN ==================== -->
+        <section id="view-results" class="hidden fade-in max-w-4xl mx-auto space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-6">
+                <div id="result-badge-icon" class="w-20 h-20 rounded-3xl mx-auto flex items-center justify-center bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+                    <i data-lucide="trophy" class="w-10 h-10"></i>
+                </div>
+
+                <div class="space-y-2">
+                    <h2 id="result-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Тест аяқталды!</h2>
+                    <p id="result-subheading" class="text-sm sm:text-base text-slate-500 dark:text-slate-400">Нәтижелеріңіз төменде көрсетілген</p>
+                </div>
+
+                <!-- Score Summary Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">Нәтиже</div>
+                        <div id="res-percent" class="text-2xl font-extrabold text-primary-600 dark:text-primary-400 mt-1">0%</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40">
+                        <div class="text-xs text-emerald-700 dark:text-emerald-400">Дұрыс жауап</div>
+                        <div id="res-correct" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40">
+                        <div class="text-xs text-rose-700 dark:text-rose-400">Қате жауап</div>
+                        <div id="res-wrong" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">Жұмсалған уақыт</div>
+                        <div id="res-time" class="text-2xl font-extrabold text-slate-800 dark:text-slate-200 mt-1">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="navigate('home')" class="px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors">
+                        Басты бетке оралу
+                    </button>
+                    <button id="btn-retry-wrong" onclick="retrySessionMistakes()" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-600/20 transition-all flex items-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Қателерді қайта тапсыру
+                    </button>
+                    <button onclick="restartCurrentQuiz()" class="px-5 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm shadow-md shadow-primary-600/20 transition-all flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Қайта бастау
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detailed Review of Answers -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Жауаптарды талдау</h3>
+                    <div class="flex gap-2">
+                        <button onclick="filterResultReview('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Барлығы</button>
+                        <button onclick="filterResultReview('wrong')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">Тек қателер</button>
+                    </div>
+                </div>
+                <div id="result-review-list" class="space-y-4 pt-2">
+                    <!-- Review cards injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: QUESTION BANK (ALL 300) ==================== -->
+        <section id="view-bank" class="hidden fade-in space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Барлық 300 сұрақтар базасы</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Кез келген сұрақты іздеңіз, жауабын және түсіндірмесін қараңыз</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleBankAnswers()" id="btn-toggle-bank-answers" class="px-4 py-2.5 rounded-xl bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            <span>Жауаптарды көрсету / жасыру</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search and Section Filter -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-8 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="bank-search-input" oninput="renderQuestionBank()" placeholder="Сұрақ мәтіні немесе кілт сөз бойынша іздеу (мысалы: гормон, жүрек, Павлов, витамин)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <select id="bank-section-filter" onchange="renderQuestionBank()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="all">Барлық бөлімдер (1–300)</option>
+                            <option value="1">1-бөлім (1–50 сұрақ)</option>
+                            <option value="2">2-бөлім (51–100 сұрақ)</option>
+                            <option value="3">3-бөлім (101–150 сұрақ)</option>
+                            <option value="4">4-бөлім (151–200 сұрақ)</option>
+                            <option value="5">5-бөлім (201–250 сұрақ)</option>
+                            <option value="6">6-бөлім (251–300 сұрақ)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bank-results-info" class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
+                Көрсетілуде: 300 сұрақ
+            </div>
+
+            <div id="bank-list" class="space-y-3">
+                <!-- Bank cards injected via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal for Confirmations -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Растау</h3>
+            <p id="modal-body" class="text-sm text-slate-600 dark:text-slate-400">Әрекетті растайсыз ба?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">Бас тарту</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Растау</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // COMPLETE 300 QUESTIONS DATABASE (Оқушылардың физиологиялық дамуы)
+        // Format: [id, questionText, correctAnswer, [distractor1, distractor2, distractor3], explanation]
+        // =========================================================================
+        const RAW_QUESTIONS = [
+            // --- 1-БӨЛІМ: 1-50 СҰРАҚТАР ---
+            [1, "Адам организмінің, жеке мүшелердің, мүшелер жүйелерінің қызметтерінің жас ерекшеліктерінің заңдылықтарын, даму жолдарын қарастыратын ғылым саласы:", "Жас ерекшелік физиологиясы", ["Жалпы патологиялық анатомия", "Эволюциялық морфология", "Клиникалық геронтология"], "Жас ерекшелік физиологиясы онтогенез барысында организмнің функциялары мен мүшелер жүйесінің өзгеру заңдылықтарын зерттейді."],
+            [2, "Жас ұрпақтың денсаулығын қорғау және нығайту туралы ғылым:", "Мектеп гигиенасы", ["Балалар педиатриясы", "Жалпы санитария", "Диетология негіздері"], "Мектеп гигиенасы — балалар мен жасөспірімдердің денсаулығын сақтау мен нығайтуға бағытталған ғылым."],
+            [3, "Организмнің тіршілігін, жеке жүйелері, мүшелері, ұлпалары, клеткаларының әрекеттерін, функцияларын зерттейтін ғылым:", "Физиология", ["Цитология", "Гистология", "Анатомия"], "Физиология тұтас организмнің және оның жекелеген құрылымдық бөліктерінің тіршілік әрекеті мен қызметін зерттейді."],
+            [4, "Қазақстанда физиология ғылымының қалыптасқан жылы:", "1945 жылы", ["1932 жылы", "1954 жылы", "1928 жылы"], "1945 жылы Қазақстан Ғылым академиясының құрамында Физиология институты ашылып, отандық физиология ғылымы қалыптасты."],
+            [5, "Балалардың дене құрылысының дене шынықтыру тәрбиесіне байланыстылығын, баланың психологиясын, ақыл-ойын, ішкі сезімдерін дамытумен байланыстырған ғалым:", "П.Ф. Лесгафт", ["И.М. Сеченов", "Н.И. Пирогов", "А.А. Ухтомский"], "П.Ф. Лесгафт дене тәрбиесінің ғылыми негізін қалап, дене дамуын баланың ақыл-ой және психологиялық дамуымен тығыз байланыстырды."],
+            [6, "Балалардың дене құрылысы, мүшелер қызметін білмей тәлім-тәр­бие жұмыстарын, балаларға білім беруді бағытталған дұрыс жолға қою мүмкін еместігін айтқан ғалым:", "К.Д. Ушинский", ["Я.А. Коменский", "А.С. Макаренко", "В.А. Сухомлинский"], "К.Д. Ушинский педагогиканы бала анатомиясы мен физиологиясына сүйене отырып жүргізу қажеттігін дәлелдеді."],
+            [7, "«Балаларды тәрбиелеу мен оларды дамыту физиологияға негізделуі керек» деген ғалым:", "И.П. Павлов", ["И.М. Сеченов", "В.М. Бехтерев", "П.К. Анохин"], "И.П. Павлов жоғары жүйке қызметі заңдылықтарын аша отырып, тәрбие мен оқытудың физиологиялық негіздерін көрсетті."],
+            [8, "Қазақстан жағдайында тамақтану ерекшеліктерін зерттеп, адамға қажетті витаминдердің мөлшерін анықтаған, авитаминоз ауруларын емдеу тәсілдерін ұсынған ғалымдар:", "Т.Ш. Шарманов, А.П. Полосухин", ["Б.А. Атшабаров, Х.К. Сәтбаева", "Н.У. Базанова, А.М. Мұхамеджанов", "Қ.И. Сәтбаев, С.Б. Балмұқанов"], "Академик Т.Ш. Шарманов бастаған ғалымдар Қазақстандағы тағамтану ғылымы мен дәрумендер алмасуын терең зерттеді."],
+            [9, "Баланың өсуі мен дамуы және оған қажетті жағдайларды зерттеген ғалымдар:", "А.А. Маркосян, И.А. Аршавский", ["И.П. Павлов, И.М. Сеченов", "С.П. Боткин, Н.И. Пирогов", "П.К. Анохин, К.М. Быков"], "А.А. Маркосян мен И.А. Аршавский жас ерекшелік физиологиясының негізін салып, онтогенез заңдылықтарын зерттеді."],
+            [10, "Балалардың жүйке жүйелерінің жас ерекшеліктері мен жеке дамуына қажетті жағдайларды зерттеген ғалым:", "Н.И. Красногорский", ["Л.А. Орбели", "Н.Е. Введенский", "А.А. Ухтомский"], "Н.И. Красногорский И.П. Павловтың шәкірті ретінде балалардың жоғары жүйке әрекеті мен шартты рефлекстерін зерттеді."],
+            [11, "Бала организмінің анатомиялық-физиологиялық ерекшеліктерін зерттеген ғалым:", "Н.П. Гундобин", ["Ф.Ф. Эрисман", "Н.А. Семашко", "Г.Н. Сперанский"], "Н.П. Гундобин «Балалық шақтың ерекшеліктері» атты іргелі еңбегінде бала организмінің құрылымдық-функционалдық ерекшеліктерін сипаттады."],
+            [12, "1964 жылы «Бастауыш мектеп жасындағы балалардың анатомиясы, физиологиясы мен гигиенасы» кітабы шықты:", "С.Е. Советовтің редакциясымен", ["А.А. Маркосянның редакциясымен", "М.В. Антропованың редакциясымен", "А.Г. Хрипкованың редакциясымен"], "1964 жылы профессор С.Е. Советовтің редакциясымен бастауыш сынып оқушыларына арналған анатомия, физиология және гигиена оқулығы жарық көрді."],
+            [13, "Қазақстанда гигиена ғылымының негізін қалап, гигиеналық-санитариялық жұмысты жөнге келтіруге, қоршаған сыртқы ортаны залалды заттардың әсерінен сақтау мәселелерін шешуде үлек қосқан ғалымдар:", "Б.А. Атшабаров, И.С. Корякин", ["Т.Ш. Шарманов, Н.У. Базанова", "А.П. Полосухин, Х.Қ. Сәтбаева", "М.А. Айтхожин, Б.Ж. Жұматов"], "Б.А. Атшабаров пен И.С. Корякин Қазақстанда гигиена және еңбек патологиясы ғылымының қалыптасуына зор үлес қосты."],
+            [14, "Жасқа байланысты радиотехникалық беріліс аспаптары арқылы бала организмін оның денесінен қашық жерде тұрып анықтау мүмкіндігін:", "Биотелеметрия әдісі", ["Электроэнцефалография әдісі", "Антропометриялық әдіс", "Спирографиялық әдіс"], "Биотелеметрия — қозғалыс кезінде организмнің физиологиялық көрсеткіштерін қашықтықтан радиосигналдар арқылы тіркеу әдісі."],
+            [15, "Бала организмінің мүшелерінің қызметін, әсерінің ұзақтығын қарқынын өзгерте отырып, түрлі жағдайларда анықтайды:", "Функциялық жүктеме әдісі", ["Бақылау және салыстыру әдісі", "Хронометраж әдісі", "Соматометрия әдісі"], "Функциялық жүктеме (сынама) әдісі мүшелер жүйесінің бейімделу резервін және төзімділігін анықтауға мүмкіндік береді."],
+            [16, "Дене қызметінде жүктемені дәлірек, жүктеменің мөлшерін дәл анықтау:", "Велоэргометрия әдісі", ["Динамометрия әдісі", "Пневмотахометрия әдісі", "Аудиометрия әдісі"], "Велоэргометрия — физикалық жүктеменің қуатын дәл мөлшерлеп, жүрек-қантамыр жүйесінің реакциясын бағалау әдісі."],
+            [17, "Ой еңбегінің сынағы ретінде шектелген уақыт ішінде арифметикалық әдіс:", "Корректуралық тексеру әдісі", ["Хронорефлексометрия әдісі", "Ассоциативті тест әдісі", "Электромиография әдісі"], "Корректуралық сынама (Анфимов кестесі) арқылы оқушылардың зейіні, ой еңбегіне қабілеттілігі мен шаршауы бағаланады."],
+            [18, "Балалардың өсуін дененің физикалық көрсеткіштерін өлшеу арқылы анықтау:", "Антропометриялық әдіс", ["Физиометриялық әдіс", "Соматоскопиялық әдіс", "Калиперометрия әдісі"], "Антропометрия — адам денесінің бойы, салмағы, кеуде шеңбері сияқты морфологиялық көрсеткіштерін өлшеу әдісі."],
+            [19, "Қалыпты жағдайда өсу мен даму процестері әр уақытта бірдей бола бермеуін атайды:", "Гетерохрондылық (әркелкілік)", ["Акселерация (жеделдеу)", "Ретардация (баяулау)", "Гомеостаз (тұрақтылық)"], "Гетерохрондылық — организмдегі әртүрлі мүшелер мен жүйелердің біркелкі емес, әр уақытта қарқынды өсіп-даму заңдылығы."],
+            [20, "Анатомиялық және морфологиялық көрсеткіштердің, дененің ұзындығы мен салмағының өзгеруі:", "Өсу", ["Даму", "Дифференциация", "Акселерация"], "Өсу — клеткалар саны мен көлемінің артуы есебінен дене өлшемдері мен массасының сандық ұлғаюы."],
+            [21, "Ұлпалардың, мүшелердің, жүйелердің, бүкіл организмнің физиологиялық қалпын, сипаттайтын, сапалық өзгерістердің көрсеткіші:", "Даму", ["Өсу", "Регенерация", "Метаболизм"], "Даму — организм құрылымдарының күрделенуі мен қызметінің жетілуін білдіретін сапалық өзгерістер процесі."],
+            [22, "Ішкі ортаның химиялық құрамы мен физикалық қасиеттерінің тұрақтылығы:", "Гомеостаз", ["Адаптация", "Анаболизм", "Иммунитет"], "Гомеостаз — организмнің ішкі ортасының (қан, лимфа, ұлпа сұйықтығы) динамикалық тұрақтылығын сақтау қабілеті."],
+            [23, "Балалардың тез өсіп жетілуі:", "Акселерация", ["Ретардация", "Инфантилизм", "Гипотрофия"], "Акселерация — алдыңғы ұрпақпен салыстырғанда балалар мен жасөспірімдердің дене және жыныстық жетілуінің жеделдеуі."],
+            [24, "Балалардың баяу өсіп-дамуы:", "Ретардация", ["Акселерация", "Гигантизм", "Децелерация"], "Ретардация — баланың физикалық және психикалық даму қарқынының жас нормасынан кешігуі, баяулауы."],
+            [25, "Кәрі адамның тіршіліктік өзгерістері мен қартаю заңдылықтарын зерттейтін ғылым саласы:", "Геронтология", ["Педиатрия", "Эмбриология", "Гериатрия"], "Геронтология организмнің қартаю механизмдері мен заңдылықтарын зерттейтін биологиялық-медициналық ғылым."],
+            [26, "Жастардың жыныстық жетілуі, өзінің ұрпағын жалғастыру қабілетінің пайда болуы, тұқымын жалғастыруды қамтамасыз етуі:", "Жыныстық жетілу (пубертаттық кезең)", ["Ерте балалық шақ", "Нәрестелік кезең", "Кемелдену кезеңі"], "Жыныстық жетілу кезеңінде жыныс бездері белсенді жұмыс істеп, ұрпақ жалғастыру қабілеті қалыптасады."],
+            [27, "1965 жылы Дүниежүзілік жас кезеңдерінің жиналысында адамның барлық өмірін кезеңге бөлген:", "12 кезеңге", ["8 кезеңге", "10 кезеңге", "15 кезеңге"], "1965 жылы Мәскеуде өткен халықаралық симпозиумда адам онтогенезі 12 жас кезеңіне бөлінді."],
+            [28, "Қыздардың жыныстық жетілуі:", "12–15 жас (немесе 11–14 жас)", ["8–10 жас", "16–18 жас", "6–9 жас"], "Қыздарда жыныстық жетілу ұлдарға қарағанда 1–2 жыл ерте, шамамен 11–12 жаста басталып, 15 жасқа қарай аяқталады."],
+            [29, "Ұлдардың жыныстық жетілуі:", "13–16 жас (немесе 12–16 жас)", ["9–11 жас", "17–20 жас", "7–10 жас"], "Ұлдардың жыныстық жетілуі орта есеппен 12–13 жаста басталып, 16–17 жасқа дейін жалғасады."],
+            [30, "Баланың бірінші өсу қарқынының алғашқы созылу кезеңі:", "4–6 жас (немесе 5–7 жас)", ["1–2 жас", "8–10 жас", "12–14 жас"], "Алғашқы физиологиялық созылу кезеңі 4–6 (5–7) жас аралығында байқалып, бойдың күрт өсуімен сипатталады."],
+            [31, "Баланың екінші өсу қарқынының созылу кезеңі:", "11–15 жас (жеткіншек шақ)", ["3–4 жас", "7–8 жас", "18–20 жас"], "Екінші өсу секірісі жыныстық жетілумен тұспа-тұс келетін 11–15 жас аралығында өтеді."],
+            [32, "Баланың үшінші өсу қарқынының созылу кезеңі:", "16–18 жас (жасөспірімдік кезең)", ["8–10 жас", "11–12 жас", "21–25 жас"], "Үшінші өсу қарқыны жасөспірімдік кезеңнің соңында (16–18 жас) дене пропорцияларының түпкілікті қалыптасуымен жүреді."],
+            [33, "Жеткіншек немесе жасөспірімдік шақ:", "Ұлдарда 13–16 жас, қыздарда 12–15 жас", ["Ұлдарда 8–11 жас, қыздарда 7–10 жас", "Ұлдарда 17–21 жас, қыздарда 16–20 жас", "Ұлдарда 4–7 жас, қыздарда 4–7 жас"], "Халықаралық жас кезеңдері жіктемесі бойынша жеткіншек шақ қыздарда 12–15, ұлдарда 13–16 жасты қамтиды."],
+            [34, "Кәмелеттік жас:", "21–22 жастан кейін (жастық шақ)", ["14–15 жас", "16–17 жас", "12–13 жас"], "Морфофункционалдық тұрғыда организмнің толық жетілуі мен кәмелеттік кезең 21–22 жасқа сәйкес келеді."],
+            [35, "«Акселерация» термині білдіреді:", "Жеделдеу, тездеу", ["Баяулау, тежелу", "Теңесу, тұрақтану", "Әлсіреу, кішірею"], "Латынның «acceleratio» сөзі қазақ тілінде «жеделдеу, тездеу» деген мағынаны береді."],
+            [36, "Ағзаның жұқпалы ауруларға қарсы тұру қабілеті:", "Иммунитет", ["Аллергия", "Гомеостаз", "Анафилаксия"], "Иммунитет — организмнің бөгде антигендерден, бактериялар мен вирустардан қорғану қабілеті."],
+            [37, "Жүйке жасушасының клеткасы:", "Нейрон", ["Нефрон", "Остеоцит", "Миоцит"], "Нейрон — жүйке жүйесінің құрылымдық және функционалдық негізгі бірлігі."],
+            [38, "Бастауыш сынып оқушыларының ми салмағы:", "1250–1350 г шамасында", ["350–400 г шамасында", "800–900 г шамасында", "1800–2000 г шамасында"], "7–10 жастағы балалардың ми салмағы ересек адамның миына жақындап, 1250–1350 граммды құрайды."],
+            [39, "Ересек адамның ми салмағы:", "1350–1450 г (орта есеппен 1400 г)", ["600–750 г", "950–1050 г", "2100–2300 г"], "Ересек адамның бас миының орташа массасы 1350–1450 грамм аралығында болады."],
+            [40, "Сыртқы ортаның тітіркендіргіштерінің әсеріне нерв жүйесінің қатысуымен организмнің берген жауабы:", "Рефлекс", ["Инстинкт", "Тропизм", "Таксис"], "Рефлекс — орталық жүйке жүйесінің қатысуымен ішкі және сыртқы тітіркендіргіштерге организмнің қайтаратын жауап реакциясы."],
+            [41, "Организмнің көзін жұмып, тыныш, ештеңені ойламай, тыңдамай, денесін босатып, демалып, ояу жатқан қалпы:", "Тыныштық күйі (пассивті сергектік)", ["Терең ұйқы фазасы", "Гипноздық тежелу", "Аффект күйі"], "Көзді жұмып, тыныш босаңсып жатқан ояу күйде ми қыртысында альфа-ырғақ басым болады."],
+            [42, "И.П. Павлов жоғары жүйке әрекетінің топтарын ми қыртысындағы қозу мен тежелудің негізгі 3 қасиетіне байланысты топтар:", "Күші, тепе-теңдігі және қозғалғыштығы", ["Жылдамдығы, ұзақтығы және жиілігі", "Тереңдігі, тұрақтылығы және бағыты", "Сезімталдығы, бейімделгіштігі және икемділігі"], "И.П. Павлов жүйке процестерінің үш негізгі қасиетін (күші, тепе-теңдігі, қозғалғыштығы) негізге ала отырып 4 типті бөлді."],
+            [43, "И.П. Павлов ашқан жоғары жүйке әрекетінің жануардағы топтары сәйкес деп, адамның мінез темпераменттерін ажыратқан зерттеуші:", "Гиппократ (ежелгі грек дәрігері)", ["Клавдий Гален", "Аристотель", "Ибн Сина"], "Гиппократ сипаттаған 4 темперамент типі (сангвиник, холерик, флегматик, меланхолик) И.П. Павловтың 4 ЖЖӘ типіне толық сәйкес келеді."],
+            [44, "Қатты күйзелу, абыржу, өте жағымсыз әсерге жауап ретінде туған организмнің қалыпсыз бейімделу әрекеттерінің жинағы:", "Стресс", ["Эйфория", "Апатия", "Релаксация"], "Стресс (Г. Селье бойынша) — төтенше тітіркендіргіштерге жауап ретінде туындайтын жалпы бейімделу синдромы."],
+            [45, "Күшті, тез қозатын, ұстамсыз ұшқалақ темперамент:", "Холерик", ["Сангвиник", "Флегматик", "Меланхолик"], "Холерик — жүйке жүйесі күшті, бірақ қозу процесі тежелуден басым тұратын ұстамсыз тип."],
+            [46, "Күшті тең жылдам темперамент тобы:", "Сангвиник", ["Холерик", "Флегматик", "Меланхолик"], "Сангвиник — қозу мен тежелуі күшті, тепе-тең және қозғалғыштығы жоғары ширақ темперамент."],
+            [47, "Күшті тең баяу темперамент тобы:", "Флегматик", ["Сангвиник", "Холерик", "Меланхолик"], "Флегматик — жүйке процестері күшті, тепе-тең, бірақ қозғалғыштығы баяу, салмақты тип."],
+            [48, "Әлсіз тежелгіш темперамент тобы:", "Меланхолик", ["Холерик", "Флегматик", "Сангвиник"], "Меланхолик — қозу мен тежелу процестері әлсіз, сыртқы әсерлерге тез шаршайтын сезімтал тип."],
+            [49, "Нерв жүйесі қызметінің негізі:", "Рефлекс", ["Осмос", "Диффузия", "Фагоцитоз"], "Орталық және шеткі жүйке жүйесінің бүкіл қызметі рефлекторлық принципке негізделген."],
+            [50, "Адамның есінің қалыптасуы мен даму шегі:", "20–25 жас аралығы", ["10–12 жас аралығы", "35–40 жас аралығы", "7–9 жас аралығы"], "Логикалық және механикалық есте сақтау қабілеті 20–25 жас аралығында өзінің ең жоғары даму шегіне жетеді."],
+
+            // --- 2-БӨЛІМ: 51-100 СҰРАҚТАР ---
+            [51, "Оқушылардың ішкі сезімін білдіретін сыртқы ортадан алған сезімдерінің негізінде қалыптасқан көңіл-күйінің көріністері:", "Эмоциялар", ["Инстинкттер", "Шартсыз рефлекстер", "Түйсіктер"], "Эмоция — адамның қоршаған ортаға және өз жағдайына деген субъективті қатынасын білдіретін психикалық реакция."],
+            [52, "Денедегі барлық тірлікке қажетті қызметтерді жақсартатын, күшейтетін көңіл-күй:", "Стеникалық эмоциялар (жағымды)", ["Астеникалық эмоциялар", "Депрессиялық күй", "Фрустрация"], "Стеникалық эмоциялар (қуаныш, шабыт) организмнің энергетикалық қорын арттырып, тіршілік әрекетін күшейтеді."],
+            [53, "Организмнің барлық көрсеткіштерін төмендететін көңіл күй:", "Астеникалық эмоциялар (жағымсыз)", ["Стеникалық эмоциялар", "Эйфория", "Белсенділік"], "Астеникалық эмоциялар (қайғы, қорқыныш, мұң) зат алмасу мен жүйке жүйесінің белсенділігін тежейді."],
+            [54, "Баланың барлық эмоциясының толық қалыптасатын жасы:", "10–12 жас (немесе 12–14 жас)", ["2–3 жас", "4–5 жас", "18–20 жас"], "Бастауыш мектептің соңына қарай (10–12 жас) баланың жоғары әлеуметтік және интеллектуалдық эмоциялары толық қалыптасады."],
+            [55, "Көзден әртүрлі қашықтықта орналасқан заттардың бейнесін қабылдау қабілеті:", "Аккомодация", ["Адаптация", "Конвергенция", "Рефракция"], "Аккомодация — көз бұршағының қисықтығын өзгерту арқылы алыстағы және жақындағы заттарды анық көру қабілеті."],
+            [56, "Көз алмасының жазықтарына сәулелер бірдей тарамағандықтан балаларда пайда болатын көру кемшілігі:", "Астигматизм", ["Дальтонизм", "Катаракта", "Глаукома"], "Астигматизм — қасаң қабық немесе көз бұршағы сфералығының бұзылуынан жарық сәулелерінің торлы қабыққа бір нүктеде жиналмауы."],
+            [57, "Көру гигиенасының талаптары кітапты оқығанда, қағазды жазғанда баланың көзі мен қағаз аралығы:", "30–35 см", ["15–20 см", "45–50 см", "10–15 см"], "Көз бұлшықеттерінің шаршауы мен жақыннан көргіштіктің алдын алу үшін оқу-жазу кезіндегі қашықтық 30–35 см болуы тиіс."],
+            [58, "Балалар теледидар көргенде арақашықтық:", "2,5–3 метрден кем болмауы керек", ["0,5–1 метр", "1–1,5 метр", "6–7 метр"], "Теледидар экранынан көзге дейінгі гигиеналық қауіпсіз қашықтық кемінде 2,5–3 метрді құрауы тиіс."],
+            [59, "Көру, дыбыс, иіс, дәм, терінің сезімдерін жеткізетін рецептор:", "Экстерорецепторлар", ["Интерорецепторлар", "Проприорецепторлар", "Вестибулорецепторлар"], "Экстерорецепторлар сыртқы ортадан келетін тітіркендіргіштерді қабылдайтын сезім мүшелерінің рецепторлары."],
+            [60, "Буындарда келесі рецепторлар орналасады:", "Проприорецепторлар", ["Экстерорецепторлар", "Интерорецепторлар", "Хеморецепторлар"], "Проприорецепторлар бұлшықеттерде, сіңірлерде және буындарда орналасып, дененің кеңістіктегі қалпын хабарлайды."],
+            [61, "Интерорецепторлар орналасады:", "Ішкі мүшелер мен қантамырлар қабырғасында", ["Терінің беткі қабатында", "Көздің торлы қабығында", "Құлақтың ішкі иірімінде"], "Интерорецепторлар ішкі ағзалардың (жүрек, асқазан, қантамырлар) жағдайы мен ішкі орта өзгерістерін сезеді."],
+            [62, "Рефлекс доғасына жатады:", "Рецептор, сезгіш нейрон, жүйке орталығы, қозғалтқыш нейрон, жұмысшы мүше", ["Тек ми қыртысы мен жұлын бағанасы", "Көру жүйкесі мен көз бұршағы", "Артерия, вена және капиллярлар"], "Рефлекс доғасы 5 негізгі бөлімнен тұрады: рецептор → афференттік нейрон → орталық → эфференттік нейрон → эффектор."],
+            [63, "Баланың еңбек қабілеті күніне 2 рет жоғары болады:", "Таңертең (сағат 9–11) және түстен кейін (сағат 16–18)", ["Түнгі сағат 23–01 және таңғы 05–06", "Түскі сағат 13–15 және кешкі 21–22", "Тек таңғы сағат 06–07 аралығында"], "Биологиялық ырғаққа сәйкес оқушылардың ой еңбегіне қабілеттілігі таңертең 9–11-де және түстен кейін 16–18-де шарықтау шегіне жетеді."],
+            [64, "Таңертең оқитын оқушылардың сабақ қарайтын мерзімі:", "Сағат 15:00–16:00-ден бастап", ["Сағат 12:30-дан бастап", "Сағат 20:00-ден кейін", "Түнгі сағат 22:00-де"], "Бірінші ауысым оқушылары түскі астан және 1,5–2 сағат белсенді демалыстан кейін сағат 15–16-да үй тапсырмасын орындауы тиіс."],
+            [65, "Түстен кейін оқитын оқушылар сабақ қарайтын мерзімі:", "Таңертең сағат 8:30–9:00-ден бастап", ["Кешкі сағат 21:00-де", "Түнгі сағат 23:00-де", "Түскі сағат 13:00-де"], "Екінші ауысымда оқитын оқушылар үй тапсырмасын таңертеңгі уақытта (сағат 8:30–9:00-ден бастап) орындағаны гигиеналық тұрғыдан тиімді."],
+            [66, "Балалардың шаршауын ескере отырып, 1-4 ші сыныптардағы күніне өткізілетін сабақ саны:", "4–5 сабақтан аспауы керек", ["6–7 сабақ", "7–8 сабақ", "2 сабақ"], "Гигиеналық норматив бойынша бастауыш сынып оқушыларына күніне 4–5 сабақтан артық жүктеме беруге болмайды."],
+            [67, "Балалардың шаршауын ескере отырып, 5-7 ші сыныптардағы күніне өткізілетін сабақ саны:", "5–6 сабақ", ["3–4 сабақ", "8–9 сабақ", "9–10 сабақ"], "5–7 сынып оқушыларының жас ерекшеліктеріне сай күнделікті сабақ саны 5–6 сабақпен шектеледі."],
+            [68, "Мектеп кешені оқушылар тұратын үйден ауылда..... аспауы керек:", "2–3 км қашықтықтан", ["500 метрден", "10–12 км қашықтықтан", "15 км қашықтықтан"], "Ауылдық жерлерде мектеп ғимаратының оқушылар тұратын жерден қашықтығы 2–3 км-ден аспауы тиіс (қалада 500–800 м)."],
+            [69, "Қазақстанда нервтің құрылысын зерттеген ғалым:", "А.П. Полосухин (және С.Б. Балмұқанов, Б.А. Досжанов)", ["Т.Ш. Шарманов", "Қ.И. Сәтбаев", "М.Ә. Айтхожин"], "Академик А.П. Полосухин Қазақстанда вегетативтік жүйке жүйесі мен лимфа айналымының реттелуін зерттеді."],
+            [70, "Рефлекс жүретін жол:", "Рефлекс доғасы", ["Жүйке түйіні (ганглий)", "Синапс саңылауы", "Мишық жолы"], "Қозудың рецептордан орталық жүйке жүйесіне, одан жұмысшы мүшеге өтетін жолы рефлекс доғасы деп аталады."],
+            [71, "Жұлын ұзындығы:", "41–45 см", ["15–20 см", "70–80 см", "95–100 см"], "Ересек адамның жұлыны омыртқа өзегінде орналасқан, оның орташа ұзындығы 41–45 см құрайды."],
+            [72, "Жұлынның тікелей жалғасқан ми бөлімі:", "Сопақша ми", ["Мишық", "Аралық ми", "Үлкен ми сыңарлары"], "Сопақша ми — жұлынның жоғарғы жағынан тікелей жалғасатын ми бағанының бөлімі."],
+            [73, "Дененің қимыл әрекетін рефлекторлы жолмен реттеп, бұлшық еттердің тонусын, жиырылу күшін басқарып, тепе-теңдік жағдайды сақтап, өткізгіштік қасиетін атқаратын ми бөлімі:", "Мишық", ["Сопақша ми", "Аралық ми", "Маңдай бөлігі"], "Мишық қимыл-қозғалыстарды үйлестіру, бұлшықет тонусын реттеу және дене тепе-теңдігін сақтау қызметін атқарады."],
+            [74, "Көру және есту рефлексін бағдарлайтын ми бөлімі:", "Ортаңғы ми (төрт төмпешік)", ["Сопақша ми", "Мишық", "Гипоталамус"], "Ортаңғы мидың төрт төмпешігі жарық пен дыбыс тітіркендіргіштеріне бағдарлау рефлекстерін жүзеге асырады."],
+            [75, "Дыбыс толқынын қабылдайтын клеткаларды:", "Түкті сезгіш клеткалар (Кортиев мүшесі)", ["Таяқшалар мен құтышалар", "Остеобласттар", "Шванн клеткалары"], "Ішкі құлақтың ұлулы денесіндегі Кортиев мүшесінің түкті клеткалары дыбыс тербелістерін жүйке импульсіне айналдырады."],
+            [76, "Есту қабілетін аспаппен анықтайды:", "Аудиометр", ["Спирометр", "Тонометр", "Периметр"], "Аудиометр — әртүрлі жиіліктегі дыбыстарға есту сезімталдығын өлшейтін арнайы медициналық аспап."],
+            [77, "Ересек адамдағы тері көлемі:", "1,5–2 шаршы метр (м²)", ["0,5–0,8 м²", "3,5–4 м²", "5–6 м²"], "Ересек адамның денесін жауып тұратын терінің жалпы ауданы орта есеппен 1,5–2 м² құрайды."],
+            [78, "Көз алмасының қабықтары:", "Ақ қабық (склера), тамырлы қабық, торлы қабық", ["Эпидермис, дерма, гиподерма", "Эндокард, миокард, эпикард", "Қатты, торлы, жұмсақ қабықтар"], "Көз алмасы үш қабықтан тұрады: сыртқы ақ (фиброзды), ортаңғы тамырлы және ішкі торлы қабық."],
+            [79, "Нұрлы қабықтың ортаңғы тесігі:", "Қарашық", ["Көз бұршағы", "Соқыр дақ", "Сары дақ"], "Нұрлы қабықтың ортасында орналасқан тесік — қарашық, ол көзге түсетін жарық мөлшерін реттейді."],
+            [80, "Тері бездерінің шығаратын затына байланысты жіктелуі:", "Тер бездері және май бездері", ["Сілекей және жас бездері", "Гипофиз және эпифиз", "Бауыр және ұйқы бездері"], "Тері құрамында экзокриндік бездердің екі негізгі түрі бар: тер бөлетін тер бездері және тері майын бөлетін май бездері."],
+            [81, "Дене мүшелерінің бір-біріне салыстырмалы пропорциясын зерттеу арқылы олардың дұрыс қалыптасып бара жатқанын анықтайтын әдіс:", "Соматоскопия (сырттай қарау және пропорцияны бағалау)", ["Электрокардиография", "Спирометрия", "Реоэнцефалография"], "Соматоскопия дене бітімін, омыртқа жотасын, кеуде қуысын және дене мүшелерінің пропорциясын сырттай бағалау әдісі."],
+            [82, "Тірек қызметі:", "Қаңқа сүйектерінің қызметі", ["Тері жабынының қызметі", "Лимфа жүйесінің қызметі", "Ішкі секреция бездерінің қызметі"], "Қаңқа сүйектері бүкіл денеге, бұлшықеттер мен ішкі мүшелерге тірек болып табылады."],
+            [83, "Қаңқа сүйектерінің бөлімдері:", "Бас сүйегі, тұлға қаңқасы, иық және жамбас белдеулері, қол-аяқ сүйектері", ["Тек омыртқа жотасы мен қабырғалар", "Шеміршектер мен сіңірлер жиынтығы", "Көлденең жолақты және бірыңғай салалы бұлшықеттер"], "Адам қаңқасы негізгі бөлімдерден тұрады: бас қаңқасы, тұлға қаңқасы, қол сүйектері және аяқ сүйектері."],
+            [84, "Бас сүйегінің негізгі бөліктерінің саны:", "2 бөлік (ми сауыты және бет сүйектері)", ["4 бөлік", "5 бөлік", "3 бөлік"], "Бас қаңқасы анатомиялық тұрғыдан 2 негізгі бөлімге бөлінеді: ми сауыты және бет бөлімі."],
+            [85, "Табан күмбезі қалыптасатын жас:", "3–4 жасқа қарай (бала жүре бастағаннан кейін)", ["Туған кезде дайын болады", "12–14 жаста", "18 жаста"], "Жаңа туған нәрестенің табаны тегіс болады, ал табан күмбезі бала жүре бастаған соң 3–4 жаста толық қалыптасады."],
+            [86, "Көз ішіндегі қысымы жоғары болғанда болатын ауру:", "Глаукома", ["Катаракта", "Конъюнктивит", "Миопия"], "Глаукома — көзішілік сұйықтық ағынының бұзылуынан көз қысымының көтеріліп, көру жүйкесін зақымдайтын ауру."],
+            [87, "Жасөспірімдердің денесінде зат алмасу процесі:", "Диссимиляциядан ассимиляция басым болады (өте қарқынды)", ["Ассимиляциядан диссимиляция басым болады", "Мүлдем тоқтап қалады", "Қарт адамдармен бірдей деңгейде"], "Өсіп келе жатқан балалар мен жасөспірімдерде түзілу (ассимиляция) процестері ыдыраудан (диссимиляциядан) басым болады."],
+            [88, "Миология ғылымы зерттейді:", "Бұлшықеттердің құрылысы мен қызметін", ["Сүйектердің құрылысын", "Буындардың байланысын", "Ішкі бездердің гормондарын"], "Миология — адам мен жануарлардың бұлшықет жүйесін зерттейтін анатомия саласы."],
+            [89, "Жас балаларда метаболизмнің жоғары болуының себебі:", "Дененің қарқынды өсуі мен дамуына байланысты", ["Жүрек соғысының өте баяу болуынан", "Қалқанша без қызметінің төмендігінен", "Тері асты май қабатының болмауынан"], "Жасушалардың үздіксіз бөлінуі, ұлпалардың өсуі және энергия шығынының көптігі зат алмасуды жеделдетеді."],
+            [90, "Остеология зерттейді:", "Сүйектердің құрылысы мен дамуын", ["Бұлшықет ұлпаларын", "Жүйке талшықтарын", "Қан тамырларын"], "Остеология — қаңқа сүйектерінің құрылысын, химиялық құрамын және дамуын зерттейтін ғылым."],
+            [91, "Балалар мен жасөспірімдерде дене салмағы, бойының өсуіне әсер ететін негізгі фактор:", "Тұқым қуалаушылық, тамақтану, гормондар (соматотропин) және қимыл белсенділігі", ["Тек ауа температурасы", "Тек ұйқының ұзақтығы", "Көру өткірлігінің деңгейі"], "Бой мен салмақтың өсуі генетикалық бағдарламаға, эндокриндік реттелуге және дұрыс тамақтануға тікелей тәуелді."],
+            [92, "Ішкі секрециялық бездерді зерттейтін ғылым саласы:", "Эндокринология", ["Кардиология", "Нефрология", "Гематология"], "Эндокринология — ішкі секреция бездерінің құрылысын, қызметін және гормондардың әсерін зерттейтін ғылым."],
+            [93, "Сыртқы секреция бездеріне жататын органдар:", "Тер, май, сілекей, жас, сүт бездері", ["Гипофиз, эпифиз, қалқанша без", "Бүйрекүсті және айырша бездер", "Қалқанша маңы бездері"], "Сыртқы секреция (экзокринді) бездерінің өзектері бар, олар сөлін дене бетіне немесе қуыстарға шығарады."],
+            [94, "Ішкі секреция бездерінің өнімдері:", "Гормондар", ["Ферменттер", "Витаминдер", "Антиденелер"], "Ішкі секреция бездері өздері түзетін биологиялық белсенді заттарды — гормондарды тікелей қанға бөледі."],
+            [95, "Ішкі және сыртқы секрециялық қызмет атқаратын без:", "Ұйқы безі және жыныс бездері (аралас бездер)", ["Қалқанша без", "Гипофиз", "Айырша без (тимус)"], "Ұйқы безі ас қорыту сөлін (сыртқы) және инсулин гормонын (ішкі) бөлетін аралас безге жатады."],
+            [96, "Қалқан серік безінің қызметі бұзылғанда пайда болатын ауру түрі:", "Тетания (бұлшықеттердің сіресіп тартылуы) және остеопороз", ["Қант диабеті", "Акромегалия", "Базедов ауруы"], "Қалқанша маңы безі кальций-фосфор алмасуын реттейді; жетіспесе қанда кальций азайып, сіңір тартылу (тетания) туады."],
+            [97, "Қандағы қант мөлшерінің шамадан тыс көбеюі:", "Гипергликемия (Қант диабеті)", ["Гипогликемия", "Анемия", "Лейкоцитоз"], "Инсулин гормоны жетіспегенде глюкоза жасушаларға өтпей, қанда жиналып гипергликемия тудырады."],
+            [98, "Соматотропиннің гиперфункциясы кезінде пайда болатын ауру түрі:", "Гигантизм (балалық шақта) және акромегалия (ересектерде)", ["Ергежейлілік (нанизм)", "Кретинизм", "Микседема"], "Өсу гормоны (соматотропин) бала кезде артық бөлінсе бой шамадан тыс өсіп (гигантизм), ересектерде акромегалия дамиды."],
+            [99, "Соматотропиннің гипофункциясы кезінде пайда болатын ауру түрі:", "Ергежейлілік (гипофизарлы нанизм)", ["Гигантизм", "Базедов ауруы", "Аддисон ауруы"], "Балалық шақта соматотропин гормоны жетіспесе бойдың өсуі тоқтап, ергежейлілік (нанизм) пайда болады."],
+            [100, "Ұйқы безінен бөлінетін гормон:", "Инсулин және глюкагон", ["Тироксин", "Адреналин", "Тестостерон"], "Ұйқы безінің Лангерганс аралшықтары қандағы қантты реттейтін инсулин мен глюкагон гормондарын бөледі."],
+
+            // --- 3-БӨЛІМ: 101-150 СҰРАҚТАР ---
+            [101, "Қалқанша безден бөлінетін гормон:", "Тироксин (Т4), трийодтиронин (Т3)", ["Паратгормон", "Тимозин", "Окситоцин"], "Қалқанша без зат алмасуды күшейтетін құрамында йоды бар тироксин мен трийодтиронин гормондарын бөледі."],
+            [102, "Қалқан серік безінен бөлінетін гормон:", "Паратгормон", ["Кальцитонин", "Инсулин", "Альдостерон"], "Қалқанша маңы (серік) безі қандағы кальций деңгейін көтеретін паратгормон бөледі."],
+            [103, "Айырша безінен бөлінетін гормон:", "Тимозин", ["Мелатонин", "Вазопрессин", "Кортизол"], "Айырша без (тимус) иммундық жүйенің Т-лимфоциттерін жетілдіретін тимозин гормонын бөледі."],
+            [104, "Бүйрекүсті безінен бөлінетін гормон:", "Адреналин, норадреналин, кортизол, альдостерон", ["Соматотропин, пролактин", "Тироксин, тимозин", "Эстроген, прогестерон"], "Бүйрекүсті безінің милы қабаты адреналин мен норадреналин, ал қыртысты қабаты кортикостероидтар бөледі."],
+            [105, "Гипофиз безінен бөлінетін гормон:", "Соматотропин, тиреотропин, гонадотропин, окситоцин, вазопрессин", ["Инсулин, глюкагон", "Паратгормон, тимозин", "Тестостерон, эстрадиол"], "Гипофиз — басқа ішкі секреция бездерінің жұмысын реттейтін тропты гормондар мен өсу гормонын бөлетін басты без."],
+            [106, "Эпифиз безінен бөлінетін гормон:", "Мелатонин", ["Адреналин", "Глюкагон", "Паратгормон"], "Эпифиз (тобаршық без) тәуліктік биологиялық ырғақ пен ұйқыны реттейтін мелатонин гормонын бөледі."],
+            [107, "Аталық жыныс гормоны:", "Тестостерон (андрогендер)", ["Эстроген", "Прогестерон", "Окситоцин"], "Аталық жыныс бездері (ен) екінші реттік жыныс белгілерін дамытатын тестостерон гормонын бөледі."],
+            [108, "Аналық жыныс гормоны:", "Эстроген және прогестерон", ["Тестостерон", "Андростерон", "Тироксин"], "Аналық жыныс бездері (жұмыртқалық) эстроген және жүктілікті сақтайтын прогестерон гормондарын түзеді."],
+            [109, "Жыныстық жетілудің ер балаларда басталуы:", "12–13 жас (кей деректерде 11–13 жас)", ["7–8 жас", "16–17 жас", "5–6 жас"], "Ер балаларда жыныстық жетілу белгілері орта есеппен 12–13 жаста басталады."],
+            [110, "Жыныстық жетілудің қыз балаларда басталуы:", "10–11 жас (немесе 11–12 жас)", ["6–7 жас", "15–16 жас", "17–18 жас"], "Қыз балаларда жыныстық жетілу ер балаларға қарағанда ертерек, 10–12 жас аралығында басталады."],
+            [111, "Жүректен қанды органдарға апаратын қан тамырлары:", "Артериялар (салатамырлар)", ["Веналар (көктамырлар)", "Капиллярлар (қылтамырлар)", "Лимфа тамырлары"], "Артериялар оттегіге қаныққан қанды жүректен барлық мүшелер мен ұлпаларға тасымалдайды."],
+            [112, "Мүшелерден жүрекке алып келетін қан тамырларды:", "Веналар (көктамырлар)", ["Артериялар", "Аорта", "Артериолалар"], "Вена тамырлары мүшелер мен ұлпалардан көмірқышқыл газына қаныққан қанды жүрекке қайта әкеледі."],
+            [113, "Артерия, вена тамырлары арасында кездесетін ұсақ тамырларды:", "Капиллярлар (қылтамырлар)", ["Аорта тармақтары", "Қуыс веналар", "Лимфа өзектері"], "Капиллярлар — қабырғасы бір қабатты эндотелийден тұратын, қан мен ұлпа арасында зат алмасу жүретін ең ұсақ тамырлар."],
+            [114, "Ер адамдардың жүрек салмағы:", "280–320 г (орта есеппен 300 г)", ["120–150 г", "500–600 г", "80–100 г"], "Ересек ер адамның жүрегінің орташа массасы 300 грамм шамасында (әйелдерде 220–250 г)."],
+            [115, "Жаңа туған ер балалардың жүрек салмағы:", "20–24 г", ["50–60 г", "100–120 г", "5–8 г"], "Жаңа туған сәбидің жүрек салмағы дене салмағының шамамен 0,8%-ын құрап, 20–24 грамм болады."],
+            [116, "Жаңа туған қыз балалардың жүрек салмағы:", "18–21 г", ["45–55 г", "90–100 г", "4–6 г"], "Жаңа туған қыз балалардың жүрек салмағы ер балалардан сәл кішірек, шамамен 18–21 грамм."],
+            [117, "Жыныстық жетілу кезінде ер балалардың жүрек салмағы:", "200–250 г", ["80–100 г", "400–450 г", "50–60 г"], "13–16 жастағы ер балаларда жүректің массасы күрт артып, 200–250 граммға жетеді."],
+            [118, "Жыныстық жетілу кезінде қыз балалардың жүрек салмағы:", "180–220 г", ["70–90 г", "350–400 г", "40–50 г"], "Жыныстық жетілу кезеңінде қыз балалардың жүрегі шамамен 180–220 грамм болады."],
+            [119, "Жүрек етінің жиырылуы:", "Систола", ["Диастола", "Аритмия", "Брадикардия"], "Систола — жүрекшелер мен қарыншалар бұлшықетінің жиырылып, қанды тамырларға айдау фазасы."],
+            [120, "Жүрек етінің босаңсуы:", "Диастола", ["Систола", "Тахикардия", "Экстрасистола"], "Диастола — жүрек қуыстарының босаңсып, қанға толу фазасы."],
+            [121, "Жүрек етінің аз уақыт тыныштық күйде болуы:", "Жалпы үзіліс (пауза — 0,4 сек)", ["Қарыншалар систоласы", "Жүрекшелер систоласы", "Атриовентрикулярлық кідіріс"], "0,8 секундтық жүрек циклінің 0,4 секундында жүрекшелер де, қарыншалар да босаңсып, тыныштық күйде болады."],
+            [122, "XIII ғасырда «Кіші қан айналу шеңберін» ашқан ғалым:", "Ибн ан-Нафис", ["Уильям Гарвей", "Андреас Везалий", "Мигель Сервет"], "Араб дәрігері Ибн ан-Нафис XIII ғасырда қанның оң жақ қарыншадан өкпеге барып, сол жақ жүрекшеге оралатынын алғаш сипаттады."],
+            [123, "«Кіші қан айналу шеңберін» ашқан ғалымдар:", "Ибн ан-Нафис, М. Сервет, У. Гарвей", ["И.П. Павлов, И.М. Сеченов", "Р. Кох, Л. Пастер", "Н.И. Пирогов, С.П. Боткин"], "Кіші қан айналу шеңберін XIII ғ. Ибн ан-Нафис, XVI ғ. Мигель Сервет сипаттап, 1628 ж. Уильям Гарвей толық дәлелдеді."],
+            [124, "Қан-тамырлар жүйесін зерттейтін ғылым саласы:", "Ангиология (және кардиология)", ["Остеология", "Миология", "Артрология"], "Ангиология — қан тамырлары мен лимфа тамырларының құрылысы мен қызметін зерттейтін ғылым."],
+            [125, "Қанда эритроциттер санының немесе гемоглобин мөлшерінің кем болуы:", "Анемия (қаназдық)", ["Лейкемия", "Гемофилия", "Тромбоцитопения"], "Анемия кезінде қандағы эритроциттер немесе гемоглобин азайып, ұлпалардың оттегімен қамтамасыз етілуі нашарлайды."],
+            [126, "Қан ұйымайтын ауру түрі:", "Гемофилия", ["Анемия", "Лейкоцитоз", "Атеросклероз"], "Гемофилия — қан ұю факторларының жетіспеуінен болатын тұқым қуалайтын ауыр ауру."],
+            [127, "Қанның денені 1 рет толық айналып өту уақыты:", "20–23 секунд (шамамен 27 жүрек соғысы)", ["1–2 секунд", "3–5 минут", "10–15 минут"], "Тыныштық күйде қан үлкен және кіші қан айналу шеңберлерін 20–23 секундта толық айналып шығады."],
+            [128, "Қандағы оттегі мен көмір қышқыл газының тасымалдануын жүзеге асыратын қан түйіршіктері:", "Эритроциттер", ["Лейкоциттер", "Тромбоциттер", "Лимфоциттер"], "Эритроциттер құрамындағы гемоглобин ақуызы арқылы өкпеден ұлпаларға оттегіні, ұлпалардан көмірқышқыл газын тасымалдайды."],
+            [129, "Қандағы қорғаныш қызмет атқаратын қан түйіршігі:", "Лейкоциттер", ["Эритроциттер", "Тромбоциттер", "Ретикулоциттер"], "Лейкоциттер (ақ қан түйіршіктері) фагоцитоз және антидене түзу арқылы организмді микробтардан қорғайды."],
+            [130, "Қанның ұю процесіне қатысатын қан түйіршігі:", "Тромбоциттер", ["Эритроциттер", "Базофилдер", "Эозинофилдер"], "Тромбоциттер (қан пластинкалары) тамыр жарақаттанғанда тромб түзіп, қан кетуді тоқтатады."],
+            [131, "Қан беретін адам:", "Донор", ["Реципиент", "Волонтер", "Пациент"], "Медициналық мақсатта өз қанын беретін адам донор деп аталады."],
+            [132, "Қан қабылдайтын адам:", "Реципиент", ["Донор", "Индикатор", "Регулятор"], "Донордың қанын құю арқылы қабылдайтын науқас реципиент деп аталады."],
+            [133, "І-ші қан тобын құюға болатын қан топтары:", "Барлық қан топтарына (I, II, III, IV)", ["Тек І-ші қан тобына", "Тек І және ІІ топтарға", "Тек IV-ші қан тобына"], "І топтың эритроциттерінде агглютиногендер (А, В) болмағандықтан, ол әмбебап донор болып саналады."],
+            [134, "ІІ-ші қан тобын құюға болатын қан топтары:", "ІІ және IV қан топтарына", ["І және ІІ қан топтарына", "І және ІІІ қан топтарына", "Барлық қан топтарына"], "ІІ қан тобында А агглютиногені бар, сондықтан оны тек ІІ және IV топты адамдарға құюға болады."],
+            [135, "ІІІ-ші қан тобын құюға болатын қан топтары:", "ІІІ және IV қан топтарына", ["І және ІІІ қан топтарына", "ІІ және ІІІ қан топтарына", "Тек І қан тобына"], "ІІІ қан тобында В агглютиногені болғандықтан, оны ІІІ және IV топ иелеріне құюға болады."],
+            [136, "IV-ші қан тобын құюға болатын қан топтары:", "Тек IV-ші қан тобына", ["Барлық қан топтарына", "І және IV топтарға", "ІІ және ІІІ топтарға"], "IV қан тобында А және В агглютиногендерінің екеуі де бар, сондықтан ол тек IV топқа ғана құйылады (бірақ өзі бәрінен алады)."],
+            [137, "Қанда лейкоциттер санының көбеюі, қан ауруы:", "Лейкоцитоз (қатерлі түрі — лейкоз / аққан ауруы)", ["Анемия", "Гемофилия", "Эритроцитоз"], "Қабыну кезінде лейкоциттердің уақытша артуы лейкоцитоз, ал сүйек кемігінің ісіктік ауруы лейкоз деп аталады."],
+            [138, "Эритроциттердің желімденуі:", "Агглютинация", ["Коагуляция", "Гемолиз", "Фагоцитоз"], "Сәйкес келмейтін қан топтарын құйғанда агглютиноген мен агглютинин кездесіп, эритроциттер желімденеді (агглютинация)."],
+            [139, "Артерия мен вена тамырлары арасында кездесетін ұсақ тамырларды:", "Капиллярлар", ["Венулалар", "Аорта", "Лимфа түйіндері"], "Артериолалар мен венулаларды өзара байланыстыратын микроскопиялық қан тамырлары — капиллярлар."],
+            [140, "Кіші қан айналу шеңберінің басталады:", "Жүректің оң жақ қарыншасынан (өкпе артериясымен)", ["Жүректің сол жақ қарыншасынан", "Жүректің оң жақ жүрекшесінен", "Жүректің сол жақ жүрекшесінен"], "Кіші (өкпелік) қан айналу шеңбері оң жақ қарыншадан басталып, өкпеде газ алмасқан соң сол жақ жүрекшеге құяды."],
+            [141, "Үлкен қан айналу шеңберінің басталады:", "Жүректің сол жақ қарыншасынан (қолқа / аортамен)", ["Жүректің оң жақ қарыншасынан", "Жүректің сол жақ жүрекшесінен", "Өкпе веналарынан"], "Үлкен қан айналу шеңбері сол жақ қарыншадан қолқа (аорта) арқылы басталып, оң жақ жүрекшеде аяқталады."],
+            [142, "Жүректің ішкі қабаты:", "Эндокард", ["Миокард", "Эпикард", "Перикард"], "Эндокард — жүрек қуыстары мен қақпақшаларын ішкі жағынан астарлап тұратын жұқа дәнекер ұлпалы қабат."],
+            [143, "Жүректің ортаңғы қабаты:", "Миокард", ["Эндокард", "Эпикард", "Перикард"], "Миокард — жүректің жиырылуын қамтамасыз ететін ең қалың көлденең жолақты бұлшықет қабаты."],
+            [144, "Жүректің сыртқы қабаты:", "Эпикард (және үлпершек — перикард)", ["Эндокард", "Миокард", "Плевра"], "Эпикард — жүректің сыртқы сірлі қабаты, ол жүрекқаптың (перикардтың) ішкі жапырақшасы болып табылады."],
+            [145, "Ересек адамның қалыпты жағдайдағы қан қысымының өлшемі (с.б.):", "120/80 мм сынап бағанасы", ["90/50 мм сынап бағанасы", "160/100 мм сынап бағанасы", "180/110 мм сынап бағанасы"], "Дені сау ересек адамның қалыпты артериялық қысымы 110–120 / 70–80 мм с.б. құрайды."],
+            [146, "Жүректің бір рет жиырылып, босаңсып және демалуы:", "Жүрек циклі (0,8 секунд)", ["Қан қысымы", "Минуттық көлем", "Тамыр соғысы (пульс)"], "Жүректің бір рет жиырылуы мен босаңсуынан тұратын кезең жүрек циклі деп аталады (ұзақтығы 0,8 сек)."],
+            [147, "Жаңа туған сәбидің 1 минутта жүрегінің соғу жиілігі:", "130–140 рет", ["60–70 рет", "80–90 рет", "180–200 рет"], "Жаңа туған нәрестелерде зат алмасу жоғары болғандықтан жүрек минутына 130–140 рет соғады."],
+            [148, "Ересек адамдардың 1 минутта жүрегінің соғу жиілігі:", "60–80 рет (орта есеппен 70–75 рет)", ["110–130 рет", "40–45 рет", "140–160 рет"], "Тыныштық күйдегі ересек адамның жүрегі минутына 60–80 рет соғады."],
+            [149, "Адамның барлық мүшелерінің байланысуын, қоректік заттар, оттегімен қамтамасыз етілуін, ыдырау өнімдерінің бөлінуін жүзеге асыратын жүйе:", "Қан айналым (жүрек-қантамыр) жүйесі", ["Тірек-қимыл жүйесі", "Жүйке жүйесі", "Тыныс алу жүйесі"], "Жүрек-қантамыр жүйесі организмдегі барлық жасушаларды қоректік заттармен және оттегімен қамтамасыз ететін тасымалдаушы жүйе."],
+            [150, "Организмдегі лимфа айналысын зерттеген ғалымдар:", "А.П. Полосухин, Л.Э. Булекбаева", ["И.П. Павлов, Н.И. Красногорский", "Т.Ш. Шарманов, Б.А. Атшабаров", "П.Ф. Лесгафт, К.Д. Ушинский"], "Қазақстандық физиологтар А.П. Полосухин мен Л.Э. Булекбаева лимфа айналымының эволюциялық және жас ерекшелік физиологиясын зерттеді."],
+
+            // --- 4-БӨЛІМ: 151-200 СҰРАҚТАР ---
+            [151, "Күн режимінің физиологиялық негізі:", "Шартты рефлекстер мен динамикалық стереотиптің қалыптасуы", ["Бұлшықет массасының тек таңертең өсуі", "Ас қорыту ферменттерінің тоқтауы", "Қан топтарының ауысуы"], "Күн тәртібін қатаң сақтау ми қыртысында уақытқа байланысты шартты рефлекстер мен динамикалық стереотип қалыптастырады."],
+            [152, "Балаларға арналған күн режимінің маңызды компоненті:", "Оқу, демалыс, тамақтану, серуендеу және ұйқының дұрыс алмасуы", ["Тек теледидар көру және компьютерде отыру", "Күніне 1 рет қана тамақтану", "Ұйқыны 4 сағатқа дейін қысқарту"], "Тиімді күн режимі ой еңбегі мен физикалық белсенділікті, уақтылы тамақтану мен толыққанды ұйқыны үйлестіреді."],
+            [153, "Күнделікті мектеп режимін дұрыс құру әсер етеді:", "Оқушылардың жұмыс қабілетін сақтауға және шаршаудың алдын алуға", ["Тек бойдың тез өсуіне", "Тіс эмалінің қатаюына", "Қан тобының өзгеруіне"], "Дұрыс құрылған мектеп режимі жүйке жүйесінің қажуын болдырмай, оқу материалын тиімді меңгеруге көмектеседі."],
+            [154, "Адамның тері қабаттары:", "Эпидермис, дерма (нағыз тері), гиподерма (тері асты май қабаты)", ["Эндокард, миокард, эпикард", "Ақ қабық, тамырлы қабық, торлы қабық", "Қатты, торлы, жұмсақ қабық"], "Тері үш негізгі қабаттан тұрады: сыртқы эпидермис, ортаңғы дерма және ішкі тері асты шелмайы (гиподерма)."],
+            [155, "Оқушылар дәптерлеріне қойылатын талаптар:", "Қағазы ақ, күңгірт, сызықтары анық, сияны жаймайтын болуы керек", ["Қағазы жылтыр және өте жұқа болуы керек", "Сызықтары көмескі, қызыл түсті болуы керек", "Дәптер мұқабасы ауыр металдан жасалуы керек"], "Жылтыр қағаз жарықты шағылыстырып көзді шаршатады, сондықтан дәптер қағазы күңгірт әрі жолдары анық болуы шарт."],
+            [156, "Сабақтар арасындағы үзілістің маңызы:", "Ми қыртысының жұмыс қабілетін қалпына келтіру және демалу", ["Оқушыларды жазалау уақыты", "Тек үй тапсырмасын көшіру үшін", "Дене қызуын төмендету үшін"], "Үзіліс кезінде ми жасушалары шаршаудан арылып, келесі сабаққа дайындалады және сынып бөлмесі желдетіледі."],
+            [157, "Ұйқының жетіспеуі алып келеді:", "Жүйке жүйесінің қажуына, зейін мен есте сақтаудың төмендеуіне", ["Иммунитеттің күрт күшеюіне", "Ой еңбегінің артуына", "Көру өткірлігінің жақсаруына"], "Ұйқы қанбау ми қыртысындағы тежелу мен қозу тепе-теңдігін бұзып, тез шаршағыштық пен ашушаңдық тудырады."],
+            [158, "Күн режимін сақтамау салдары:", "Шаршау, невроз, ас қорыту мен ұйқының бұзылуы", ["Динамикалық стереотиптің нығаюы", "Дене төзімділігінің артуы", "Зат алмасудың жақсаруы"], "Күн тәртібін үнемі бұзу оқушы организмінің бейімделу мүмкіндігін әлсіретіп, созылмалы шаршауға әкеледі."],
+            [159, "Талаптарға сәйкес сабақ кестесіне қиын пәндерді қою күндері:", "Сейсенбі және сәрсенбі күндері (2–3 сабақтарға)", ["Дүйсенбі және сенбі күндері (1 және 6 сабақтарға)", "Жұма күні соңғы сабаққа", "Тек сенбі күні таңертең"], "Оқушылардың апталық жұмыс қабілеті сейсенбі және сәрсенбі күндері ең жоғары деңгейде болады."],
+            [160, "Дене жаттығулары сабақтан кейін:", "Ақыл-ой шаршауын басып, қан айналымын жақсартады", ["Ми қызметін толығымен тоқтатады", "Омыртқаның қисаюына әкеледі", "Ұйқысыздық тудырады"], "Ақыл-ой еңбегінен кейінгі белсенді қимыл-қозғалыс мидағы қан айналымын жақсартып, шаршауды сейілтеді."],
+            [161, "Баланың күн кестесіне демалыс уақытын енгізу:", "Таза ауада серуендеу мен белсенді ойындарға 1,5–2 сағат бөлу", ["Күні бойы төсекте жату", "Тек смартфонмен ойнау", "Тамақтану уақытын алып тастау"], "Таза ауадағы белсенді демалыс организмді оттегімен қанықтырып, жүйке жүйесін тынықтырады."],
+            [162, "Оқушының күн кестесін жасау барысында ескерілетін жағдайлар:", "Баланың жас ерекшелігі, денсаулық жағдайы және мектеп ауысымы", ["Тек ата-ананың бос уақыты", "Ауа райы болжамы ғана", "Мектеп ғимаратының түсі"], "Күн кестесі әр оқушының жасына, биологиялық ырғағына және денсаулық деңгейіне сай құрылуы тиіс."],
+            [163, "Балалардың сабақ арасында демалу уақыты:", "Кіші үзілістер 10 минут, үлкен үзіліс 20–30 минут", ["Барлық үзілістер 2 минуттан", "Үзіліссіз қатарынан 4 сабақ", "Тек 1 рет 5 минуттық үзіліс"], "Гигиеналық талап бойынша сабақ арасындағы үзіліс 10 мин, ал тамақтануға арналған үлкен үзіліс 20–30 мин болуы керек."],
+            [164, "Баланың күн режимінде тамақтану мерзімі:", "Әр 3,5–4 сағат сайын (күніне 4–5 рет белгілі бір уақытта)", ["Күніне 1–2 рет қана", "Әр 1 сағат сайын үздіксіз", "Тек түн ортасында"], "Белгілі бір сағатта тамақтану ас қорыту бездерінің шартты рефлекторлық сөл бөлуін қамтамасыз етеді."],
+            [165, "Сабақтардың апталық жоспарында:", "Ауыр және жеңіл пәндер кезектесіп орналасуы тиіс", ["Барлық қиын пәндер бір күнге жиналуы тиіс", "Дене шынықтыру сабағы мүлдем болмауы тиіс", "Жұма күні ең ауыр бақылау жұмыстары қойылуы тиіс"], "Оқу жүктемесін апта күндеріне біркелкі бөлу және пәндерді алмастыру қажудың алдын алады."],
+            [166, "Мектепте демалыс уақыттарын ұйымдастырудың негізгі ережесі:", "Оқушыларды сыныптан шығарып, бөлмені желдету және қозғалыс ойындарын өткізу", ["Оқушыларды партада тапжылмай отырғызу", "Терезелерді мүлдем ашпау", "Қосымша математика есептерін шығарту"], "Үзіліс кезінде сынып ауасын тазарту және балалардың қимыл-қозғалыс жасауы міндетті."],
+            [167, "Мектеп оқулықтарына қойылатын негізгі талаптардың бірі:", "Қаріп (шрифт) өлшемі жас ерекшелігіне сай ірі, анық және салмағы жеңіл болуы", ["Мәтіндері өте ұсақ әріптермен басылуы", "Бір оқулықтың салмағы 2 кг-нан асуы", "Қағазы қараңғы сұр түсті болуы"], "Оқулық қарпі баланың көру гигиенасына сай болуы, ал портфель салмағы омыртқаға зиян келтірмеуі тиіс."],
+            [168, "Қиын пәндер мен дене шынықтыру сабағын қатар қоюдың оқушының зейініне әсері:", "Дене шынықтырудан кейін зейін шашырап, қиын пәнді меңгеру төмендейді", ["Есеп шығару қабілеті 2 есе артады", "Ешқандай әсері болмайды", "Көру өткірлігі артады"], "Қарқынды физикалық жүктемеден кейін ми қыртысында қозу басым болып, зейін шоғырландыру қиындайды."],
+            [169, "Сүйектер туралы ғылым саласы:", "Остеология", ["Миология", "Кардиология", "Неврология"], "Остеология — сүйектердің құрылысын, түрлерін және дамуын зерттейтін анатомия бөлімі."],
+            [170, "Бұлшық еттер туралы ғылым:", "Миология", ["Остеология", "Дерматология", "Гематология"], "Миология — адам организміндегі бұлшықеттердің құрылысы мен қызметін зерттейтін ғылым."],
+            [171, "Ішкі секрециялық бездерді зерттейтін ғылым саласы:", "Эндокринология", ["Гастроэнтерология", "Урология", "Офтальмология"], "Эндокринология — ішкі секреция бездері мен гормондарды зерттейтін ғылым саласы."],
+            [172, "Қан-тамырлар жүйесін зерттейтін ғылым саласы:", "Ангиология", ["Пульмонология", "Остеология", "Нефрология"], "Ангиология — қан және лимфа тамырларын зерттейтін ғылым."],
+            [173, "Жүйке жүйесін зерттейтін ғылым саласы:", "Неврология (нейрофизиология)", ["Эндокринология", "Ангиология", "Миология"], "Неврология орталық және шеткі жүйке жүйесінің құрылысы мен қызметін зерттейді."],
+            [174, "Органикалық заттар сүйекке беретін қасиеті:", "Иілгіштік, серпімділік және созылғыштық", ["Қаттылық пен морт сынғыштық", "Сұйықтық пен жұмсақтық", "Магниттік қасиет"], "Сүйек құрамындағы оссеин және коллаген тәрізді органикалық заттар оған иілгіштік пен серпімділік береді."],
+            [175, "Минералдық заттар сүйекке беретін қасиеті:", "Қаттылық және беріктік", ["Иілгіштік пен созылғыштық", "Жұмсақтық", "Түссіздік"], "Кальций мен фосфор тұздары сияқты минералды заттар сүйекке мықтылық пен қаттылық қасиет береді."],
+            [176, "Адамның қаңқасындағы сүйектер саны:", "200-ден астам (шамамен 206 сүйек)", ["110–120 сүйек", "350–400 сүйек", "50–60 сүйек"], "Ересек адамның қаңқасы өзара байланысқан 200-ден астам (орта есеппен 206) сүйектен тұрады."],
+            [177, "Қан мөлшерінің 70%-тен төмен болуы — қан азайғандық ауруы:", "Анемия (қаназдық)", ["Лейкоз", "Гемофилия", "Тромбоз"], "Гемоглобин деңгейі мен эритроциттердің төмендеуі анемия (қаназдық) ауруына әкеледі."],
+            [178, "Қан ұйымайтын ауру түрі:", "Гемофилия", ["Анемия", "Гипертония", "Ишемия"], "Гемофилия кезінде қанның ұю процесі бұзылып, кішкене жарақаттан ұзақ уақыт қан тоқтамайды."],
+            [179, "Оттегі мен көмір қышқыл газын тасымалдау, яғни тыныс алу процесін қамтамасыз ететін қан түйіршіктері:", "Эритроциттер", ["Лейкоциттер", "Тромбоциттер", "Макрофагтар"], "Эритроциттер қанның тыныс алу қызметін атқаратын қызыл қан жасушалары."],
+            [180, "Ағзада қорғаныш қызмет атқаратын қан түйіршігі:", "Лейкоциттер", ["Эритроциттер", "Тромбоциттер", "Остеоциттер"], "Лейкоциттер организмге енген бөгде денелер мен ауру қоздырғыштарын жояды."],
+            [181, "Қанның ұю процесіне қатысатын қан түйіршігі:", "Тромбоциттер", ["Эритроциттер", "Моноциттер", "Лимфоциттер"], "Тромбоциттер бұзылған кезде тромбопластин бөлініп, фибрин жіпшелері түзіледі де қан ұйып қалады."],
+            [182, "Ересек адамдағы асқазан сыйымдылығы:", "1,5–2,5 литр (орта есеппен 2 л)", ["250–300 мл", "5–6 литр", "50–100 мл"], "Ересек адамның асқазаны орта есеппен 1,5–2,5 литр тамақ пен сұйықтық сыйдыра алады."],
+            [183, "Жаңа туған баланың асқазан сыйымдылығы:", "30–35 мл", ["500–600 мл", "1,5 литр", "200–250 мл"], "Жаңа туған сәбидің асқазаны өте кішкентай, сыйымдылығы небәрі 30–35 мл құрайды."],
+            [184, "Бүйректің атқаратын қызметі:", "Қанды сүзіп, зат алмасудың зиянды өнімдері мен артық суды зәр арқылы сыртқа шығару", ["Оттегіні сіңіру және көмірқышқыл газын бөлу", "Қан жасушаларын өндіру", "Ас қорыту ферменттерін асқазанға бөлу"], "Бүйрек — зәр шығару жүйесінің басты мүшесі, гомеостаз бен су-тұз тепе-теңдігін сақтайды."],
+            [185, "Теріде орналасатын без:", "Тер бездері және май бездері", ["Қалқанша без", "Ұйқы безі", "Айырша без"], "Терінің дерма қабатында дене температурасын реттейтін тер бездері мен теріні жұмсартатын май бездері орналасқан."],
+            [186, "Орталық жүйке жүйесінің қай бөлігі өткізгіш және рефлекторлық қызмет атқарады:", "Жұлын", ["Тек ми қыртысы", "Шеткі жүйке түйіндері", "Көру жүйкесі"], "Жұлынның сұр заты рефлекторлық, ал ақ заты импульстерді миға және мидан мүшелерге жеткізетін өткізгіштік қызмет атқарады."],
+            [187, "Ағзаның жұқпалы ауруларға қарсы тұру қабілетін қалай атайды:", "Иммунитет", ["Метаболизм", "Гомеостаз", "Аккомодация"], "Иммунитет — организмнің жұқпалы ауруларға және бөгде агенттерге қарсы қорғаныс қабілеті."],
+            [188, "10 күннен 1 жасқа дейін бұл келесі кезең:", "Емшек еметін кезең (сәбилік кезең)", ["Жаңа туған кезең (1–10 күн)", "Ерте балалық шақ (1–3 жас)", "Мектепке дейінгі кезең"], "10 күннен 1 жасқа дейінгі аралық баланың ана сүтімен қоректенетін емшектегі (сәбилік) кезеңі деп аталады."],
+            [189, "Сырқы құлақты ортаңғы құлақтан бөліп тұрады:", "Дабыл жарғағы", ["Есту түтігі (Евстахий түтігі)", "Сопақша терезе", "Ұлулы дене"], "Дабыл жарғағы дыбыс толқындарын қабылдап, тербелісті ортаңғы құлақ сүйекшелеріне жеткізетін жұқа перде."],
+            [190, "Қанда лейкоциттер санының көбеюі, қан ауруы:", "Лейкоз (аққан ауруы) / Лейкоцитоз", ["Гемофилия", "Тромбоцитоз", "Анемия"], "Лейкоциттердің бақылаусыз көбеюімен сипатталатын қатерлі қан ауруы — лейкоз."],
+            [191, "Сүйектердің бір-біріне соғылу күшін кеміту қызметі:", "Буын шеміршектері мен омыртқа аралық дискілер (амортизациялық қызмет)", ["Сүйек кемігінің қызметі", "Қабырғалардың қызметі", "Бас сүйек жіктерінің қызметі"], "Шеміршек қабаты мен омыртқа аралық шеміршек дискілері қозғалыс кезіндегі соққыларды жұмсартып, амортизациялық қызмет атқарады."],
+            [192, "Омыртқа жотасындағы жалпы омыртқалар саны:", "33–34 омыртқа", ["24–25 омыртқа", "40–42 омыртқа", "18–20 омыртқа"], "Адамның омыртқа жотасы 33–34 омыртқадан (7 мойын, 12 арқа, 5 бел, 5 сегізкөз, 4–5 құйымшақ) тұрады."],
+            [193, "Мойын омыртқасының саны:", "7 омыртқа", ["12 омыртқа", "5 омыртқа", "4 омыртқа"], "Барлық сүтқоректілердегідей адамның мойын бөлімі 7 омыртқадан тұрады."],
+            [194, "Көкірек омыртқасының саны:", "12 омыртқа", ["7 омыртқа", "5 омыртқа", "8 омыртқа"], "Көкірек (арқа) бөлімінде 12 омыртқа бар, оларға 12 жұп қабырға бекиді."],
+            [195, "Бел омыртқасының саны:", "5 омыртқа", ["7 омыртқа", "12 омыртқа", "3 омыртқа"], "Бел бөлімі дененің негізгі салмағын көтеретін 5 ірі омыртқадан тұрады."],
+            [196, "Сегізкөз саны:", "5 омыртқа (бірігіп кеткен 1 сегізкөз сүйегі)", ["7 омыртқа", "12 омыртқа", "2 омыртқа"], "Ересек адамда 5 сегізкөз омыртқасы өзара тұтасып, біртұтас сегізкөз сүйегін құрайды."],
+            [197, "Құйымшақ саны:", "4–5 омыртқа (бірігіп кеткен)", ["7 омыртқа", "10 омыртқа", "12 омыртқа"], "Омыртқа жотасының ең төменгі бөлімі — құйымшақ 4–5 жетілмеген омыртқаның бірігуінен түзілген."],
+            [198, "Тұлға сүйектері:", "Омыртқа жотасы, қабырғалар және төс сүйегі", ["Бас сүйегі мен жақ сүйектері", "Ортан жілік, асықты жілік", "Тоқпан жілік, кәрі жілік"], "Тұлға қаңқасын омыртқа жотасы мен кеуде қуысын құрайтын қабырғалар және төс сүйегі құрайды."],
+            [199, "Бас сүйегі:", "Ми сауыты (маңдай, төбе, шүйде, самай, сына, торлы) және бет сүйектері", ["Бұғана және жауырын сүйектері", "Омыртқалар мен төс сүйегі", "Жамбас және сегізкөз сүйектері"], "Бас сүйегі миды қорғайтын ми сауыты мен бет бөлімінің сүйектерінен құралған."],
+            [200, "Сыртқы ортадан әр түрлі заттардың организмге түсуі, олардың сақталуы, қорытылуы, әрі пайда болған ыдырау өнімдерінің бөлінуі процесін:", "Зат алмасу (метаболизм)", ["Тыныс алу", "Қан айналымы", "Рефлекс"], "Зат алмасу — организм мен сыртқы орта арасындағы заттар мен энергияның үздіксіз алмасу процесі."],
+
+            // --- 5-БӨЛІМ: 201-250 СҰРАҚТАР ---
+            [201, "Қол сүйектері:", "Иық белдеуі (бұғана, жауырын) және еркін қол сүйектері (тоқпан жілік, кәрі жілік, шынтақ, қол басы)", ["Жамбас, ортан жілік, толарсақ", "Төс, қабырға, омыртқа", "Маңдай, самай, шүйде"], "Қол қаңқасы иық белдеуі мен қолдың еркін қозғалатын бөлімі сүйектерінен тұрады."],
+            [202, "Қол басы сүйектерінің бөлімдері:", "Білезік сүйектері (8), алақан сүйектері (5) және саусақ сүйектері (14)", ["Толарсақ, табан, бақай сүйектері", "Бұғана, жауырын, төс сүйегі", "Кәрі жілік, шынтақ сүйегі"], "Қол басы сүйектері білезік (8), алақан (5) және саусақ бақайшақтары (14) сүйектерінен құралады."],
+            [203, "Аяқ сүйектері:", "Жамбас белдеуі және еркін аяқ сүйектері (ортан жілік, асықты жілік, шыбық, толарсақ, табан, бақай)", ["Бұғана, жауырын, тоқпан жілік", "Омыртқалар мен қабырғалар", "Білезік пен алақан сүйектері"], "Аяқ қаңқасы жамбас белдеуі мен аяқтың еркін қозғалатын сүйектерінен тұрады."],
+            [204, "Қабырға саны:", "12 жұп (24 қабырға)", ["10 жұп (20 қабырға)", "14 жұп (28 қабырға)", "7 жұп (14 қабырға)"], "Адамда 12 көкірек омыртқасына сәйкес 12 жұп қабырға болады."],
+            [205, "Қабырға түрлері:", "Нағыз қабырғалар (7 жұп), жалған қабырғалар (3 жұп), толқымалы (бос) қабырғалар (2 жұп)", ["Жоғарғы, ортаңғы және төменгі қабырғалар", "Қатты және жұмсақ қабырғалар", "Мойын және бел қабырғалары"], "Төс сүйегіне байланысуына қарай қабырғалар нағыз (I–VII), жалған (VIII–X) және толқымалы (XI–XII) болып 3 топқа бөлінеді."],
+            [206, "Өз шеміршектері арқылы төс сүйекпен жеке-жеке жалғасатын қабырға түрі:", "Нағыз қабырғалар (I–VII жұптар)", ["Жалған қабырғалар (VIII–X жұптар)", "Толқымалы қабырғалар (XI–XII жұптар)", "Мойын қабырғалары"], "Алғашқы 7 жұп қабырға өз шеміршектері арқылы төс сүйегіне тікелей бекиді, сондықтан нағыз қабырғалар деп аталады."],
+            [207, "Шеміршектері арқылы өзара бірігіп барып VII қабырғаның шеміршегі арқылы төске жалғасатын қабырға түрі:", "Жалған қабырғалар (VIII–X жұптар)", ["Нағыз қабырғалар (I–VII жұптар)", "Толқымалы қабырғалар (XI–XII жұптар)", "Бел қабырғалары"], "VIII, IX, X жұп қабырғалар төске тікелей жетпей, жоғарғы VII қабырға шеміршегіне бекитіндіктен жалған қабырғалар деп аталады."],
+            [208, "Кемікті, қанжар тәрізді бұғана мен I, II қабырғалар жалғасатын жеке сүйек:", "Төс сүйегі", ["Жауырын сүйегі", "Сегізкөз сүйегі", "Ортан жілік"], "Төс сүйегі кеуде қуысының алдыңғы ортаңғы бөлігінде орналасқан жалпақ кемікті сүйек."],
+            [209, "Дұрыс отырмағаннан сүйектің қисық дамуы:", "Омыртқа жотасының қисаюы (сколиоз, кифоз, лордоз)", ["Остеопороз", "Артрит", "Рахит (мешел)"], "Партада дұрыс отырмау, сөмкені бір иыққа асу балаларда омыртқа жотасының қисаюына әкеледі."],
+            [210, "Омыртқа жотасының бір жағына қарай қисаюынан пайда болатын ауру:", "Сколиоз", ["Кифоз", "Лордоз", "Остеохондроз"], "Сколиоз — омыртқа бағанасының оңға немесе солға (бүйір жағына) қарай патологиялық қисаюы."],
+            [211, "Қол сүйектерінің дұрыс орналасу ретін көрсетіңіз:", "Тоқпан жілік → кәрі жілік пен шынтақ сүйегі → білезік → алақан → саусақ сүйектері", ["Ортан жілік → асықты жілік → толарсақ → табан", "Бұғана → білезік → тоқпан жілік → жауырын", "Саусақ сүйектері → тоқпан жілік → шынтақ → білезік"], "Қолдың еркін бөлімі иықтан саусақ ұшына қарай: тоқпан жілік, білек сүйектері (кәрі жілік, шынтақ) және қол басы сүйектері болып орналасады."],
+            [212, "Адам қаңқасының ішіндегі ең ірі, ұзын сүйек:", "Ортан жілік (сан сүйегі)", ["Тоқпан жілік", "Асықты жілік", "Төс сүйегі"], "Ортан жілік — адам қаңқасындағы ең ұзын әрі ең мықты түтікті сүйек (бой ұзындығының шамамен 1/4 бөлігі)."],
+            [213, "Аяқ сүйектерінің дұрыс орналасу ретін көрсетіңіз:", "Ортан жілік → асықты жілік пен шыбық сүйегі → толарсақ → табан → бақай сүйектері", ["Тоқпан жілік → кәрі жілік → білезік → алақан", "Жамбас → толарсақ → ортан жілік → табан", "Асықты жілік → ортан жілік → бақай → толарсақ"], "Аяқтың еркін бөлімі жамбастан төмен қарай: ортан жілік, сирақ сүйектері (асықты жілік, шыбық) және аяқ басы сүйектері ретімен орналасады."],
+            [214, "Бұлшық ет жиырылу кезінде дене бір орыннан екінші орынға ауысса:", "Динамикалық (изотониялық) жиырылу", ["Статикалық (изометриялық) жиырылу", "Тетанус", "Атрофия"], "Динамикалық жұмыс кезінде бұлшықеттер кезектесіп жиырылып, дене кеңістікте қозғалады."],
+            [215, "Бұлшық ет жиырылғанда дене қозғалыссыз қалса:", "Статикалық (изометриялық) жиырылу", ["Динамикалық жиырылу", "Фибрилляция", "Гипертрофия"], "Статикалық жұмыс кезінде бұлшықет ширығады, бірақ дене қалпы өзгермейді (мысалы, жүкті ұстап тұру, тік тұру)."],
+            [216, "Адам ағзасындағы бұлшық еттер саны:", "600-ден астам (шамамен 600–650)", ["200-ге жуық", "1000-нан астам", "120–150"], "Адам денесінде түрлі қимыл-қозғалыстарды жүзеге асыратын 600-ден астам қаңқа бұлшықеттері бар."],
+            [217, "Бұлшық еттердің қозғалыс белсенділігінің төмендеуі:", "Гиподинамия", ["Гипертония", "Акселерация", "Тахикардия"], "Гиподинамия — қимыл-қозғалыс белсенділігінің шектелуінен туындайтын бұлшықет және жүрек-қантамыр жүйесінің әлсіреуі."],
+            [218, "Ас қорыту жүйесінің дұрыс орналасу реті:", "Ауыз қуысы → жұтқыншақ → өңеш → асқазан → аш ішек → тоқ ішек → тік ішек", ["Ауыз қуысы → асқазан → өңеш → тоқ ішек → аш ішек", "Жұтқыншақ → кеңірдек → асқазан → аш ішек", "Ауыз қуысы → өңеш → тоқ ішек → асқазан → тік ішек"], "Ас қорыту жолы ауыз қуысынан басталып, жұтқыншақ, өңеш, асқазан, аш ішек және тоқ ішек арқылы жалғасады."],
+            [219, "Зәр шығару органдарының дұрыс орналасу реті:", "Бүйрек → несепағар → қуық → несеп шығару өзегі (уретра)", ["Қуық → бүйрек → несепағар → уретра", "Бүйрек → қуық → несепағар → бауыр", "Несепағар → бүйрек → уретра → қуық"], "Зәр бүйректе түзіліп, несепағар арқылы қуыққа жиналады және несеп шығару өзегі арқылы сыртқа шығарылады."],
+            [220, "Тұрақты тістер саны:", "32 тіс", ["20 тіс", "28 тіс", "36 тіс"], "Ересек адамда 32 тұрақты тіс болады (әр жақ сүйекте 16 тістен: 4 күрек, 2 ит, 4 кіші азу, 6 үлкен азу)."],
+            [221, "Сүт тістер саны:", "20 тіс", ["32 тіс", "16 тіс", "24 тіс"], "Балаларда 6 айдан 2 жасқа дейін 20 сүт тіс шығады, олар 6–12 жас аралығында тұрақты тістерге ауысады."],
+            [222, "Фосфор мен кальций алмасуын реттейтін витамин:", "D витамині (кальциферол)", ["C витамині (аскорбин қышқылы)", "A витамині (ретинол)", "B1 витамині (тиамин)"], "D дәрумені ішекте кальций мен фосфордың сіңуін және олардың сүйек ұлпасына жиналуын қамтамасыз етеді."],
+            [223, "Иммунитет күшейтетін витамин:", "C витамині (аскорбин қышқылы)", ["D витамині", "K витамині", "B12 витамині"], "С дәрумені организмнің инфекцияларға қарсы тұру қабілетін (иммунитетті) арттырады және қантамыр қабырғасын нығайтады."],
+            [224, "Көздің қалыпты көруін, фермент жұмысын күшейтетін витамин:", "A витамині (ретинол)", ["E витамині", "D витамині", "K витамині"], "А дәрумені көздің торлы қабығындағы көру пигменті (родопсин) түзілуіне және эпителий ұлпасының өсуіне қажет."],
+            [225, "Адам ағзасында бір витаминнің күрт жетіспеуі:", "Авитаминоз", ["Гипервитаминоз", "Гиповитаминоз", "Анемия"], "Авитаминоз — организмде белгілі бір дәруменнің мүлдем болмауынан немесе күрт жетіспеуінен туындайтын ауыр дерт."],
+            [226, "Адам ағзасындағы витаминдер мөлшерінің артуы:", "Гипервитаминоз", ["Авитаминоз", "Гиповитаминоз", "Дистрофия"], "Гипервитаминоз — дәрумендерді (әсіресе майда еритін A, D) шамадан тыс қабылдаудан болатын улану."],
+            [227, "Зәр шығару органдарының дұрыс орналасу реті:", "Бүйрек → несепағар → қуық → несеп шығару өзегі", ["Бүйрек → қуық → несепағар → уретра", "Қуық → несепағар → бүйрек → уретра", "Несепағар → қуық → бүйрек"], "Зәр түзілу және шығарылу жолы: бүйрек → несепағар → қуық → зәр шығару өзегі."],
+            [228, "Қанның зиянды заттарынан тазаруына жауапты басты бөлу мүшесі:", "Бүйрек", ["Өкпе", "Тері", "Асқазан"], "Бүйрек қан плазмасын сүзіп, несепнәр, зәр қышқылы сияқты азотты ыдырау өнімдерін сыртқа шығарады."],
+            [229, "Зәр шығару мүшелеріне жатады:", "Бүйрек, несепағар, қуық, зәр шығару өзегі", ["Бауыр, өт қабы, ұйқы безі", "Кеңірдек, бронхылар, өкпе", "Асқазан, аш ішек, тоқ ішек"], "Зәр шығару жүйесіне жұп бүйрек, жұп несепағар, қуық және несеп шығару өзегі кіреді."],
+            [230, "Су мен тұздар не арқылы шығады:", "Бүйрек (зәр) және тері (тер) арқылы", ["Тек өкпе арқылы", "Тек сілекей бездері арқылы", "Тек көз жасы арқылы"], "Артық су мен минералды тұздар негізінен бүйрек арқылы зәрмен және тері бездері арқылы термен шығарылады."],
+            [231, "Қанды тазартып, оның құрамындағы зиянды заттарды сыртқа шығару қандай жүйенің негізгі қызметі:", "Зәр шығару (бөліп шығару) жүйесінің", ["Тыныс алу жүйесінің", "Тірек-қимыл жүйесінің", "Жүйке жүйесінің"], "Бөліп шығару жүйесі қанның тұрақты құрамын сақтап, метаболизмнің соңғы өнімдерін организмнен аластатады."],
+            [232, "Әрі несеп, әрі жыныс жүйесіне жататын мүшесіне жататын мүше:", "Несеп шығару өзегі (ерлердегі уретра)", ["Бүйрек", "Қуық", "Несепағар"], "Ер адамдарда несеп шығару өзегі (уретра) әрі зәр шығару, әрі ұрық шығару қызметін атқарады."],
+            [233, "Бүйректің бөлетін заты:", "Зәр (несеп)", ["Өт", "Сілекей", "Қарын сөлі"], "Бүйрек нефрондарында қан сүзіліп, құрамында су, несепнәр және тұздары бар зәр түзіледі."],
+            [234, "Ағзаны керексіз заттардан, артық су мен тұздардан тазартуға қандай жүйелер қатысады:", "Зәр шығару жүйесі (бүйрек), тері, өкпе және ас қорыту жүйесі", ["Тек жүйке және эндокриндік жүйе", "Тек қаңқа мен бұлшықеттер", "Тек сезім мүшелері"], "Экскрециялық қызметті бүйрек, тер бездері (тері), өкпе (көмірқышқыл газы) және ішектер бірігіп атқарады."],
+            [235, "Балалар мен жасөспірімдердің өкпесінің тіршілік сыйымдылығы (ӨТС, мл):", "1500–3500 мл (жасына қарай өседі)", ["500–700 мл", "6000–7500 мл", "200–300 мл"], "7 жаста ӨТС шамамен 1200–1400 мл болса, 15–16 жастағы жасөспірімдерде 3000–3500 мл-ге жетеді."],
+            [236, "Өкпенің тіршілік сыйымдылығын өлшейді:", "Спирометр", ["Тонометр", "Динамометр", "Аудиометр"], "Спирометр — ең терең тыныс алғаннан кейін ең терең тыныс шығарғандағы ауа көлемін (ӨТС) өлшейтін аспап."],
+            [237, "Тыныс алу мүшелерінің қызметіне қойылатын гигиеналық талаптар:", "Бөлмені үнемі желдету, шаң-тозаңнан тазарту, мұрынмен тыныс алу, таза ауада серуендеу", ["Ауызбен терең тыныс алу", "Терезелерді үнемі жауып отыру", "Темекі түтіні бар бөлмеде болу"], "Таза ауа мен мұрын арқылы тыныс алу өкпені шаң мен микробтардан қорғап, газ алмасуды жақсартады."],
+            [238, "Зәр шығару жүйесін зерттейтін ғылым:", "Урология (және нефрология)", ["Кардиология", "Гастроэнтерология", "Дерматология"], "Урология — зәр шығару жүйесі мүшелерінің құрылысын, қызметін және ауруларын зерттейтін ғылым."],
+            [239, "Ас қорыту мүшелерінің қызметтерін зерттеді:", "И.П. Павлов", ["И.М. Сеченов", "П.Ф. Лесгафт", "В.М. Бехтерев"], "И.П. Павлов ас қорыту бездерінің жұмысын зерттегені үшін 1904 жылы Нобель сыйлығына ие болды."],
+            [240, "Тыныс алу жолдары:", "Мұрын қуысы → жұтқыншақ → көмей → кеңірдек → бронхылар", ["Ауыз қуысы → өңеш → асқазан → ішек", "Бүйрек → несепағар → қуық", "Жүрек → қолқа → артерия → капилляр"], "Ауа өткізетін тыныс алу жолдары мұрын қуысынан басталып, жұтқыншақ, көмей, кеңірдек және бронхылар арқылы өкпе альвеолаларына жетеді."],
+            [241, "Зәр шығару жүйесінде жиі кездесетін аурудың бірі:", "Цистит, пиелонефрит, несеп-тас ауруы", ["Гастрит және колит", "Бронхит және пневмония", "Миокардит және аритмия"], "Салқын тию мен инфекция салдарынан қуықтың қабынуы (цистит) және бүйрек түбекшесінің қабынуы (пиелонефрит) жиі кездеседі."],
+            [242, "«Бас миының рефлексі» атты еңбегінің авторы:", "И.М. Сеченов", ["И.П. Павлов", "Н.Е. Введенский", "А.А. Ухтомский"], "И.М. Сеченов 1863 жылы «Бас миының рефлекстері» еңбегінде психикалық процестердің рефлекторлық табиғатын дәлелдеді."],
+            [243, "«Ми рефлекстер!» атты еңбегінің авторы:", "И.М. Сеченов", ["С.П. Боткин", "Н.И. Пирогов", "П.К. Анохин"], "Орыс физиологиясының атасы И.М. Сеченовтың әйгілі еңбегі «Бас миының рефлекстері» (1863 ж.) деп аталады."],
+            [244, "Сөзге шартты рефлекстер бөбектің неше айлығында пайда болады:", "7–8 айлығында (бірінші жылдың екінші жартысында)", ["Туған бойда 1-ші күні", "3 жасында", "5 жасында"], "Бала өмірінің 7–8 айында сөздік тітіркендіргіштерге алғашқы шартты рефлекстер қалыптаса бастайды."],
+            [245, "Ұлдардың өтпелі шақтың бірінші кезеңі неше жаста болады:", "12–14 жас (немесе 13–14 жас)", ["7–8 жас", "17–19 жас", "5–6 жас"], "Ұлдарда жыныстық жетілудің бірінші кезеңі (бойдың күрт өсуі, дауыстың өзгере бастауы) 12–14 жаста өтеді."],
+            [246, "Қыздардың өтпелі шақтың бірінші кезеңі неше жаста болады:", "10–12 жас (немесе 11–12 жас)", ["6–7 жас", "15–17 жас", "18–20 жас"], "Қыздарда өтпелі кезеңнің бірінші сатысы 10–12 жас аралығында басталады."],
+
+            // --- 6-БӨЛІМ: 251-300 СҰРАҚТАР (247-300) ---
+            [247, "Жазуды үйрену қандай рефлекс түріне жатады:", "Шартты рефлекс (екінші сигналдық жүйеге негізделген)", ["Шартсыз қорғаныш рефлексі", "Туа біткен инстинкт", "Жұлын рефлексі"], "Оқу, жазу, сөйлеу — өмір барысында жаттығу арқылы қалыптасатын күрделі шартты рефлекстер."],
+            [248, "Сыртқы әсерлерден пайда болған іздердің мида қалыптасуы:", "Есте сақтау (жады)", ["Ұмыту", "Тежелу", "Адаптация"], "Ес (жады) — бұрын қабылданған ақпарат пен әсерлердің ми қыртысында із қалдырып, сақталуы және қайта жаңғыруы."],
+            [249, "Қалыптасқан іздердің тұрақтауы:", "Консолидация (ұзақ мерзімді есте сақтау)", ["Редукция", "Иррадиация", "Индукция"], "Қысқа мерзімді есте сақтау іздерінің нейрохимиялық және құрылымдық өзгерістер арқылы ұзақ мерзімді еске айналуы."],
+            [250, "Есте сақталған материалдың мидағы, керісінше өзгеру процесі:", "Ұмыту", ["Еске түсіру", "Қабылдау", "Зейін қою"], "Ұмыту — бұрын есте сақталған ақпараттың уақыт өте келе көмескіленуі және қайта жаңғырту мүмкін болмауы."],
+            [251, "Онтогенез дегеніміз:", "Организмнің ұрықтанған сәтінен бастап өмірінің соңына дейінгі жеке дамуы", ["Бүкіл тірі табиғаттың тарихи эволюциялық дамуы", "Жасушаның митоздық бөлінуі", "Қанның тамырлармен ағуы"], "Онтогенез — дара организмнің жеке даму тарихы (эмбрионалдық және постэмбрионалдық кезеңдер)."],
+            [252, "Рефлексті шартты және шартсыз деп екі бөлген ғалым:", "И.П. Павлов", ["И.М. Сеченов", "П.К. Анохин", "Л.А. Орбели"], "И.П. Павлов барлық рефлекстерді туа біткен (шартсыз) және жүре пайда болған (шартты) деп екі үлкен топқа бөлді."],
+            [253, "Ми қыртыстарының өте күрделі синтездік әрекеті:", "Ойлау және сөйлеу (екінші сигналдық жүйе)", ["Тізе рефлексі", "Жұтыну және жөтелу", "Қарашықтың тарылуы"], "Абстрактілі ойлау мен сөйлеу — тек адамға тән үлкен ми сыңарлары қыртысының ең жоғары талдау-жинақтау әрекеті."],
+            [254, "Ми қыртыстары үшін ең жеңіл процесс:", "Қозу процесі (балаларда қозу тежелуден басым)", ["Ішкі тежелу процесі", "Дифференциалды тежелу", "Шартты тежелу"], "Ми қыртысында қозу процесі тежелуге қарағанда жеңіл әрі тез пайда болады, әсіресе жас балаларда қозу басым."],
+            [255, "Эмоцияның ішкі көрінісіне жатады:", "Жүрек соғысының жиілеуі, қан қысымының өзгеруі, адреналин бөлінуі", ["Күлу немесе жылау", "Қолды сермеу (ым-ишара)", "Бет әлпеттің өзгеруі (мимика)"], "Эмоцияның ішкі вегетативтік көрінісіне жүрек-қантамыр, тыныс алу және эндокриндік жүйедегі өзгерістер жатады."],
+            [256, "Ұзартылған күн мектептерінде тәрбие түрі ұсынылады:", "Таза ауада серуендеу, спорттық ойындар, демалыс пен үй тапсырмасын кезектестіру", ["Сабақтан кейін бірден 4 сағат партада отырғызу", "Түскі асты алып тастау", "Тек жазбаша бақылау жұмыстарын орындату"], "Ұзартылған күн топтарында балалардың шаршауын болдырмау үшін міндетті түрде серуен, түскі ас және белсенді ойындар ұйымдастырылады."],
+            [257, "Мектеп режиміне қойылатын негізгі талап:", "Оқушылардың жас ерекшеліктері мен жұмыс қабілетінің динамикасын ескеру", ["Барлық сыныптарға бірдей 8 сабақ қою", "Үзілістерді мүлдем алып тастау", "Сабақ ұзақтығын 60 минут ету"], "Мектеп режимі балалардың физиологиялық мүмкіндіктеріне сәйкес келіп, денсаулығын сақтауы тиіс."],
+            [258, "Көздің қалыпты көруін, фермент жұмысын күшейтетін витамин:", "A витамині (ретинол)", ["C витамині", "D витамині", "B6 витамині"], "А дәрумені ымыртта көруді қамтамасыз етеді және организмнің өсуі мен ферменттік процестеріне қатысады."],
+            [259, "Оқушының бөлмесіне қойылатын негізгі гигиеналық талап:", "Жарықтың сол жақтан түсуі, таза ауа (18–20°C), ыңғайлы үстел мен орындық", ["Жарықтың оң жақтан түсуі", "Бөлме температурасының +30°C болуы", "Терезелердің пердемен толық жабылуы"], "Оң қолмен жазғанда қолдың көлеңкесі түспеуі үшін жарық сол жақтан түсуі тиіс, бөлме үнемі желдетілуі керек."],
+            [260, "Мектептегі оқу-тәрбие жұмыстарының басты міндеті:", "Жас ұрпақтың денсаулығын сақтай отырып, жан-жақты дамыған тұлға тәрбиелеу", ["Тек дене салмағын арттыру", "Оқушыларды тек бір ғана пәнге баулу", "Демалыс уақытын қысқарту"], "Оқу-тәрбие процесі баланың физиологиялық дамуына зиян келтірмей, интеллектуалдық және дене дамуын үйлестіруі керек."],
+            [261, "Оқушылардың рюкзактарына қойылатын негізгі талап:", "Екі иыққа бірдей асылатын ортопедиялық арқалығы бар және салмағы нормадан аспауы", ["Бір иыққа асылатын ауыр сөмке болуы", "Салмағы 7–8 кг-нан кем болмауы", "Бауы өте жіңішке сымнан жасалуы"], "Екі иыққа асылатын ортопедиялық рюкзак жүктемені омыртқаға біркелкі бөліп, сколиоздың алдын алады."],
+            [262, "Сипап сезу қызметін атқарады:", "Тері рецепторлары (тактильді рецепторлар)", ["Көздің торлы қабығы", "Ішкі құлақ иірімі", "Мұрын қуысының шырышты қабаты"], "Теріде орналасқан механорецепторлар қысымды, жанасуды, дірілді және заттың пішінін сипап сезуге мүмкіндік береді."],
+            [263, "Тілдің артқы бөлігі сезеді:", "Ащы дәмді", ["Тәтті дәмді", "Тұзды дәмді", "Қышқыл дәмді"], "Тілдің ұшы — тәттіні, бүйір жиектері — қышқыл мен тұздыны, ал түбі (артқы бөлігі) — ащы дәмді сезеді."],
+            [264, "Құлақ қалқаны мен есту жолы жатады:", "Сыртқы құлаққа", ["Ортаңғы құлаққа", "Ішкі құлаққа", "Вестибулярлық аппаратқа"], "Сыртқы құлақ дыбыс толқындарын жинайтын құлақ қалқанынан және сыртқы есту жолынан тұрады."],
+            [265, "Көру анализаторының рецепторлары орналасқан жері:", "Көздің торлы қабығында (таяқшалар мен құтышалар)", ["Көздің қасаң қабығында", "Көз бұршағында", "Нұрлы қабықта"], "Фоторецепторлар (таяқшалар мен құтышалар) көз алмасының ең ішкі — торлы қабығында орналасқан."],
+            [266, "Дәм сезу рецепторларының орналасқан жері:", "Тілдің кілегейлі қабығындағы дәм сезу бүртіктерінде", ["Асқазан қабырғасында", "Өңештің жоғарғы бөлігінде", "Мұрын қуысында"], "Дәм сезу бүршіктері (рецепторлары) тіл бетіндегі арнайы бүртіктерде орналасады."],
+            [267, "Сыртқы тітіркендіргіштерді сезетін рецептор:", "Экстерорецепторлар", ["Интерорецепторлар", "Проприорецепторлар", "Висцерорецепторлар"], "Экстерорецепторлар қоршаған ортадан келетін жарық, дыбыс, иіс, температура және механикалық әсерлерді қабылдайды."],
+            [268, "Дальтонизм:", "Түстерді (әсіресе қызыл мен жасылды) ажырата алмау кемшілігі", ["Жақыннан көргіштік (миопия)", "Алыстан көргіштік (гиперметропия)", "Қараңғыда көрмеу (тауық соқырлық)"], "Дальтонизм — көздің торлы қабығындағы құтышалар қызметінің бұзылуынан болатын тұқым қуалайтын түс ажыратпау дерті."],
+            [269, "Көру анализаторының негізгі рецепторлары:", "Таяқшалар (ымыртта көру) және құтышалар (түсті көру)", ["Түкті жасушалар", "Дәм сезу бүршіктері", "Осморецепторлар"], "Торлы қабықтағы таяқшалар жарық пен қараңғыны (ақ-қара), ал құтышалар күндізгі жарықта түстерді ажыратады."],
+            [270, "Организмнің жеке дамуы:", "Онтогенез", ["Филогенез", "Эмбриогенез", "Гаметогенез"], "Онтогенез — дара организмнің ұрықтанған сәтінен бастап тіршілігінің соңына дейінгі жеке даму жолы."],
+            [271, "Постнатальді онтогенез — бұл кезең:", "Баланың туған сәтінен бастап өмірінің соңына дейінгі даму кезеңі", ["Ұрықтанудан бала туғанға дейінгі жатырішілік кезең", "Тек қарттық кезең", "Жыныс жасушаларының түзілу кезеңі"], "Онтогенез екіге бөлінеді: пренатальді (туғанға дейінгі) және постнатальді (туғаннан кейінгі даму)."],
+            [272, "Организмнің ішкі ортасының физика-химиялық тұрақтылығын сақтау қабілеті — бұл:", "Гомеостаз", ["Метаболизм", "Адаптация", "Регенерация"], "Гомеостаз — температура, қан қысымы, рН және осмостық қысым сияқты ішкі орта көрсеткіштерінің тұрақтылығы."],
+            [273, "Мектеп оқушыларында гиподинамияның салдары болып табылатын жағдайлар:", "Бұлшықет әлсіреуі, семіздік, жүрек-қантамыр жүйесінің әлсіздігі, омыртқа қисаюы", ["Бойдың шамадан тыс тез өсуі", "Бұлшықет массасының артуы", "Өкпе сыйымдылығының ұлғаюы"], "Қимыл-қозғалыстың аздығы (гиподинамия) зат алмасуды баяулатып, тірек-қимыл және жүрек жүйелерін әлсіретеді."],
+            [274, "Химиялық заттардың әсеріне байланысты болатын ұйқы түрі:", "Наркотикалық (дәрілік) ұйқы", ["Физиологиялық түнгі ұйқы", "Гипноздық ұйқы", "Летаргиялық ұйқы"], "Ұйықтататын дәрілер немесе химиялық заттардың ми қыртысын тежеуінен туындайтын күй наркотикалық ұйқы деп аталады."],
+            [275, "Адамды сөзбен сендіру арқылы пайда болатын ұйқы түрі:", "Гипноздық ұйқы", ["Наркотикалық ұйқы", "Қалыпты физиологиялық ұйқы", "Маусымдық ұйқы"], "Гипноз — сөздік әсер ету (сендіру) арқылы ми қыртысының жекелеген аймақтарында ішінара тежелу тудыратын ерекше ұйқы түрі."],
+            [276, "Мидың әр түрлі жағдайларына байланысты өзгерістер нәтижесінде болатын ұйқы түрі:", "Патологиялық ұйқы (летаргия, сомнабулизм)", ["Күндізгі тынығу ұйқысы", "Физиологиялық сергектік", "Түс көру фазасы"], "Ми жарақаттары, инфекциялар немесе жүйке аурулары салдарынан туындайтын ұйқы бұзылыстары патологиялық ұйқыға жатады."],
+            [277, "Адамдардың күнделікті биологиялық қажеттілігі болып табылатын кезеңі:", "Физиологиялық ұйқы (тәуліктік ұйқы)", ["Гипноздық күй", "Аффект жағдайы", "Гиподинамия"], "Физиологиялық ұйқы — ми жасушаларының жұмыс қабілетін қалпына келтіретін күнделікті өмірлік қажеттілік."],
+            [278, "Адамдардың күнделікті биологиялық қажеттілігі болып табылатын кезеңі (екінші аспектісі):", "Тамақтану және ұйқы-сергектік циклі (циркадтық ырғақ)", ["Тек қарқынды спортпен шұғылдану", "Стресс жағдайында болу", "Ауа райына тәуелділік"], "Тәуліктік биоырғаққа сай ұйқы, сергектік және тамақтану — организмнің тіршілігін қамтамасыз ететін негізгі биологиялық қажеттіліктер."],
+            [279, "Жақыннан көру қасиетінің басымдылығы:", "Миопия (жақыннан көргіштік)", ["Гиперметропия (алыстан көргіштік)", "Астигматизм", "Пресбиопия"], "Миопия кезінде көз алмасы ұзарып, алыстағы заттардың бейнесі торлы қабықтың алдында қиылысады да, адам тек жақыннан анық көреді."],
+            [280, "Алыстан көру қасиетінің басымдылығы:", "Гиперметропия (алыстан көргіштік)", ["Миопия (жақыннан көргіштік)", "Дальтонизм", "Косоглазие"], "Гиперметропия кезінде сәулелер торлы қабықтың сыртында қиылысады, сондықтан адам алыстағы заттарды жақсы көріп, жақындағыны бұлдыр көреді."],
+            [281, "Балалық шақтың ерте кезінде бұлшық ет ұлпаларының өсіп-дамуына қажет витамин:", "E витамині (токоферол) және D, B тобы витаминдері", ["Тек K витамині", "Тек PP витамині", "Тек H витамині"], "Е дәрумені (токоферол) бұлшықет ұлпаларының қалыпты дамуы мен қызметін, жасуша мембранасының беріктігін қамтамасыз етеді."],
+            [282, "Қанның ұюына қажет витамин:", "K витамині (филлохинон)", ["C витамині", "A витамині", "B1 витамині"], "К дәрумені бауырда қан ұюына қатысатын протромбин ақуызының түзілуіне қажет."],
+            [283, "Пеллагра ауруына қарсы витамин:", "PP витамині (никотин қышқылы / В3)", ["C витамині", "D витамині", "A витамині"], "PP дәрумені (никотин қышқылы) жетіспегенде тері, ас қорыту және жүйке жүйесін зақымдайтын пеллагра ауруы дамиды."],
+            [284, "Қырқұлақ (цинга) ауруына қарсы витамин:", "C витамині (аскорбин қышқылы)", ["B12 витамині", "E витамині", "K витамині"], "С дәрумені жетіспегенде қызыл иек қанап, тістер босап, қантамырлар әлсірейтін қырқұлақ (цинга) ауруы пайда болады."],
+            [285, "Мешел ауруына қарсы витамин:", "D витамині (кальциферол)", ["A витамині", "B2 витамині", "C витамині"], "Балаларда D дәрумені жетіспесе сүйектер жұмсарып, қаңқа қисаятын мешел (рахит) ауруы дамиды."],
+            [286, "Ересек адамның бауыр салмағы:", "1,5 кг (1400–1600 г)", ["300–400 г", "3,5–4 кг", "600–700 г"], "Бауыр — адам организміндегі ең ірі без, оның орташа салмағы 1,5 килограмм құрайды."],
+            [287, "Балаларда кең таралған тіс ауруы:", "Тіс жегі (кариес)", ["Пародонтоз", "Гингивит", "Стоматит"], "Тәтті тағамдарды көп жеу, ауыз гигиенасын сақтамау және фтор жетіспеуінен балаларда тіс жегі (кариес) жиі кездеседі."],
+            [288, "Қан қысымының жоғарылауы:", "Гипертония (артериялық гипертензия)", ["Гипотония", "Анемия", "Брадикардия"], "Артериялық қан қысымының қалыпты деңгейден (140/90 мм с.б. жоғары) көтерілуі гипертония деп аталады."],
+            [289, "Қан қысымының төмендеуі:", "Гипотония (артериялық гипотензия)", ["Гипертония", "Тахикардия", "Лейкоцитоз"], "Қан қысымының қалыпты көрсеткіштен (90/60 мм с.б. төмен) түсіп кетуі гипотония деп аталады."],
+            [290, "Ересек адамның бүйрек салмағы:", "120–200 г (орта есеппен 150 г)", ["500–600 г", "20–30 г", "1,2 кг"], "Ересек адамның бір бүйрегінің массасы шамамен 120–200 грамм (орта есеппен 150 г) болады."],
+            [291, "Баланың түнгі ұйқы кезінде еріксіз тыс несеп шығаруы:", "Энурез", ["Анурия", "Полиурия", "Цистит"], "Энурез — ұйқы кезінде қуықтың рефлекторлық босауын бақылай алмау салдарынан болатын еріксіз зәр шығару."],
+            [292, "Тыныс алу түрлері:", "Кеуделік (қабырғалық), құрсақтық (диафрагмалық) және аралас тыныс алу", ["Тек тері арқылы тыныс алу", "Тек өңештік тыныс алу", "Артериялық және веналық тыныс алу"], "Тыныс алу қозғалыстарына қатысатын бұлшықеттерге қарай кеуделік (әйелдерге тән), құрсақтық (ерлерге тән) және аралас болып бөлінеді."],
+            [293, "Қанның ұю процесінде түзілетін ақуыз:", "Фибрин (ерімейтін жіпше ақуыз)", ["Гемоглобин", "Альбумин", "Кератин"], "Қан ұйыған кезде плазмадағы ерігіш фибриноген ақуызы ерімейтін фибрин жіпшелеріне айналып, қан түйіршіктерін ұстап қалады."],
+            [294, "Дентиннің бұзылуы, тіс эмалінің зақымдануы:", "Тіс жегі (кариес)", ["Пульпит", "Гастрит", "Тонзиллит"], "Қышқылдар мен бактериялардың әсерінен тістің сыртқы эмалі мен ішкі дентин қабатының бұзылуы кариес деп аталады."],
+            [295, "Қалқанша без гормондарының синтезі үшін қажет минералды зат:", "Йод", ["Темір", "Кальций", "Калий"], "Тироксин мен трийодтиронин гормондарының құрамына йод атомы кіреді, сондықтан йод қалқанша без үшін өте маңызды."],
+            [296, "Қанның ұю факторлары:", "Кальций иондары (Ca²⁺), фибриноген, протромбин, тромбопластин және К витамині", ["Тек натрий хлориді мен глюкоза", "Гемоглобин мен оттегі", "Инсулин мен адреналин"], "Қанның ұюы — плазмалық ақуыздар (фибриноген, протромбин), кальций иондары және тромбоциттер қатысатын ферментативті процесс."],
+            [297, "«Бақыт гормонымен» байланысты, қанағаттануды, бақыт сезімін арттыратын гормон:", "Эндорфин (және серотонин, дофамин)", ["Кортизол", "Адреналин", "Тироксин"], "Эндорфиндер мен серотонин мида түзіліп, ауырсынуды басады және қуаныш, қанағаттану, бақыт сезімін тудырады."],
+            [298, "Агрессивті мінез-құлықпен ең тығыз байланысты гормон:", "Тестостерон (және адреналин)", ["Мелатонин", "Инсулин", "Окситоцин"], "Тестостерон деңгейінің жоғары болуы бәсекелестік, батылдық және агрессивті мінез-құлық реакцияларымен тығыз байланысты."],
+            [299, "Эмоционалдық реакцияларды және стресстік реакцияларды реттеуде маңызды рөл атқаратын гормон:", "Кортизол және адреналин", ["Соматотропин", "Паратгормон", "Тимозин"], "Стресс кезінде бүйрекүсті безінен бөлінетін адреналин мен кортизол организмді төтенше жағдайға жұмылдырады."],
+            [300, "Азық-түлік құрамындағы йодтың жетіспеушілігі әкеледі:", "Эндемиялық зоб (жемсау) және балаларда кретинизм ауруына", ["Қант диабетіне", "Қырқұлақ (цинга) ауруына", "Гемофилия ауруына"], "Тағам мен суда йод жетіспесе қалқанша без ұлғайып (эндемиялық зоб), балаларда ақыл-ой мен бой өсуі тежеледі (кретинизм)."]
+        ];
+
+        // =========================================================================
+        // APPLICATION STATE & STORAGE
+        // =========================================================================
+        const STORAGE_KEY = 'kaz_physio_test_v1';
+
+        let appState = {
+            theme: 'light',
+            globalMode: 'practice', // 'practice' | 'exam'
+            masteredIds: [],        // Array of question IDs answered correctly
+            mistakeIds: [],         // Array of question IDs answered wrong (removed when answered right)
+            bookmarkIds: [],        // Array of bookmarked question IDs
+            totalAttempts: 0,
+            totalCorrectAttempts: 0,
+            sectionScores: {}       // { 1: { best: 45, total: 50 }, ... }
+        };
+
+        // Current Quiz Session State
+        let session = {
+            active: false,
+            title: '',
+            sectionId: null,
+            mode: 'practice',
+            questions: [],          // Array of formatted question objects with shuffled options
+            currentIndex: 0,
+            userAnswers: {},        // { qIndex: selectedOptionIndex }
+            eliminatedOptions: {},  // { qIndex: [optIdx1, optIdx2] }
+            lifelinesLeft: 3,
+            timerSeconds: 0,
+            timerInterval: null,
+            startTime: null
+        };
+
+        let showBankAnswers = true;
+
+        // =========================================================================
+        // INITIALIZATION & PERSISTENCE
+        // =========================================================================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error("Storage load error:", e);
+            }
+            applyTheme(appState.theme);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("Storage save error:", e);
+            }
+            updateDashboardStats();
+        }
+
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            if (theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+            applyTheme(appState.theme);
+            saveState();
+        }
+
+        // =========================================================================
+        // HELPER: SHUFFLE & BUILD QUESTION OBJECTS
+        // =========================================================================
+        function buildQuizQuestion(rawItem) {
+            const [id, text, correct, distractors, explanation] = rawItem;
+            // Combine correct + 3 distractors
+            const allOpts = [
+                { text: correct, isCorrect: true },
+                ...distractors.map(d => ({ text: d, isCorrect: false }))
+            ];
+            // Fisher-Yates shuffle
+            for (let i = allOpts.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allOpts[i], allOpts[j]] = [allOpts[j], allOpts[i]];
+            }
+            const correctIndex = allOpts.findIndex(o => o.isCorrect);
+            return {
+                id,
+                text,
+                options: allOpts.map(o => o.text),
+                correctIndex,
+                explanation
+            };
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 text-white dark:bg-slate-800 border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                error: 'bg-rose-600 text-white border-rose-500'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =========================================================================
+        // NAVIGATION & DASHBOARD RENDERING
+        // =========================================================================
+        function navigate(viewName) {
+            if (session.active && viewName !== 'quiz') {
+                clearInterval(session.timerInterval);
+                session.active = false;
+            }
+
+            ['view-home', 'view-quiz', 'view-results', 'view-bank'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            // Update active nav button styles
+            const navHome = document.getElementById('nav-home');
+            const navBank = document.getElementById('nav-bank');
+            [navHome, navBank].forEach(btn => {
+                btn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center gap-1.5';
+            });
+
+            if (viewName === 'home') {
+                navHome.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300';
+                renderBlocksGrid();
+                updateDashboardStats();
+            } else if (viewName === 'bank') {
+                navBank.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300';
+                renderQuestionBank();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function setGlobalMode(mode) {
+            appState.globalMode = mode;
+            const btnPrac = document.getElementById('mode-btn-practice');
+            const btnExam = document.getElementById('mode-btn-exam');
+
+            if (mode === 'practice') {
+                btnPrac.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all flex items-center gap-1.5';
+                btnExam.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center gap-1.5';
+            } else {
+                btnExam.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm transition-all flex items-center gap-1.5';
+                btnPrac.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center gap-1.5';
+            }
+            saveState();
+        }
+
+        function updateDashboardStats() {
+            const mastered = appState.masteredIds.length;
+            const percent = Math.round((mastered / 300) * 100);
+            document.getElementById('stat-mastered').textContent = mastered;
+            document.getElementById('stat-mastered-bar').style.width = `${percent}%`;
+
+            const acc = appState.totalAttempts > 0
+                ? Math.round((appState.totalCorrectAttempts / appState.totalAttempts) * 100)
+                : 0;
+            document.getElementById('stat-accuracy').textContent = `${acc}%`;
+            document.getElementById('stat-attempts-text').textContent = `${appState.totalAttempts} рет жауап берілді`;
+
+            const mCount = appState.mistakeIds.length;
+            const bCount = appState.bookmarkIds.length;
+
+            document.getElementById('stat-mistakes').textContent = mCount;
+            document.getElementById('stat-bookmarks').textContent = bCount;
+            document.getElementById('header-mistake-count').textContent = mCount;
+            document.getElementById('header-bookmark-count').textContent = bCount;
+        }
+
+        const SECTION_META = [
+            { id: 1, title: "1-бөлім: Кіріспе, өсу-даму және ЖЖӘ", range: "1 – 50 сұрақ", start: 1, end: 50, icon: "brain", color: "indigo" },
+            { id: 2, title: "2-бөлім: Сезім мүшелері, жүйке және эндокриндік жүйе", range: "51 – 100 сұрақ", start: 51, end: 100, icon: "eye", color: "sky" },
+            { id: 3, title: "3-бөлім: Гормондар және жүрек-қантамыр жүйесі", range: "101 – 150 сұрақ", start: 101, end: 150, icon: "heart-pulse", color: "rose" },
+            { id: 4, title: "4-бөлім: Күн тәртібі, гигиена, сүйек-бұлшықет негіздері", range: "151 – 200 сұрақ", start: 151, end: 200, icon: "calendar-clock", color: "emerald" },
+            { id: 5, title: "5-бөлім: Тірек-қимыл, ас қорыту, зәр шығару, дәрумендер", range: "201 – 250 сұрақ", start: 201, end: 250, icon: "bone", color: "amber" },
+            { id: 6, title: "6-бөлім: Жоғары жүйке қызметі, ұйқы, талдағыштар және зат алмасу", range: "251 – 300 сұрақ", start: 251, end: 300, icon: "sparkles", color: "purple" }
+        ];
+
+        function renderBlocksGrid() {
+            const grid = document.getElementById('blocks-grid');
+            grid.innerHTML = '';
+
+            SECTION_META.forEach(sec => {
+                // Count how many questions in this block are mastered
+                const blockMastered = appState.masteredIds.filter(id => id >= sec.start && id <= sec.end).length;
+                const progressPct = Math.round((blockMastered / 50) * 100);
+                const bestScore = appState.sectionScores[sec.id] ? `${appState.sectionScores[sec.id].best}/50` : 'Тапсырылмаған';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-primary-300 dark:hover:border-primary-700 transition-all flex flex-col justify-between gap-5';
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-primary-50 dark:bg-primary-950/70 text-primary-700 dark:text-primary-300">
+                                ${sec.range}
+                            </span>
+                            <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                                <i data-lucide="${sec.icon}" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-base text-slate-900 dark:text-white leading-snug">
+                            ${sec.title}
+                        </h4>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500 dark:text-slate-400">Меңгерілді: <strong class="text-slate-800 dark:text-slate-200">${blockMastered}/50</strong></span>
+                                <span class="font-bold text-primary-600 dark:text-primary-400">${progressPct}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary-600 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                            </div>
+                            <div class="text-[11px] text-slate-400 flex justify-between pt-0.5">
+                                <span>Үздік нәтиже: ${bestScore}</span>
+                                <span>50 сұрақ</span>
+                            </div>
+                        </div>
+
+                        <button onclick="startSectionQuiz(${sec.id})" class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-primary-600 dark:bg-slate-800 dark:hover:bg-primary-600 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+                            <span>Тестті бастау</span>
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // QUIZ ENGINE: START, RENDER, ANSWER, NAVIGATE
+        // =========================================================================
+        function startSectionQuiz(sectionId) {
+            const sec = SECTION_META.find(s => s.id === sectionId);
+            if (!sec) return;
+
+            const rawSlice = RAW_QUESTIONS.filter(q => q[0] >= sec.start && q[0] <= sec.end);
+            initQuizSession({
+                title: `${sec.id}-бөлім (${sec.range})`,
+                sectionId: sec.id,
+                mode: appState.globalMode,
+                rawQuestions: rawSlice,
+                durationMinutes: 50
+            });
+        }
+
+        function startMixedExam(count) {
+            const shuffled = [...RAW_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, count);
+            initQuizSession({
+                title: count === 300 ? 'Мега-емтихан (Барлық 300 сұрақ)' : 'Аралас тест (50 кездейсоқ сұрақ)',
+                sectionId: null,
+                mode: appState.globalMode,
+                rawQuestions: shuffled,
+                durationMinutes: count === 300 ? 180 : 50
+            });
+        }
+
+        function startSpecialQuiz(type) {
+            let targetIds = type === 'mistakes' ? appState.mistakeIds : appState.bookmarkIds;
+            if (!targetIds || targetIds.length === 0) {
+                showToast(
+                    type === 'mistakes'
+                        ? 'Қазірше қате жауап берілген сұрақтар жоқ!'
+                        : 'Таңдаулы сұрақтар тізімі бос!',
+                    'warning'
+                );
+                return;
+            }
+            const rawSlice = RAW_QUESTIONS.filter(q => targetIds.includes(q[0]));
+            initQuizSession({
+                title: type === 'mistakes' ? `Қатемен жұмыс (${rawSlice.length} сұрақ)` : `Таңдаулы сұрақтар (${rawSlice.length} сұрақ)`,
+                sectionId: null,
+                mode: 'practice',
+                rawQuestions: rawSlice,
+                durationMinutes: Math.max(10, rawSlice.length)
+            });
+        }
+
+        function initQuizSession({ title, sectionId, mode, rawQuestions, durationMinutes }) {
+            clearInterval(session.timerInterval);
+
+            session = {
+                active: true,
+                title,
+                sectionId,
+                mode,
+                questions: rawQuestions.map(buildQuizQuestion),
+                currentIndex: 0,
+                userAnswers: {},
+                eliminatedOptions: {},
+                lifelinesLeft: mode === 'practice' ? 3 : 0,
+                timerSeconds: durationMinutes * 60,
+                timerInterval: null,
+                startTime: Date.now()
+            };
+
+            // Setup UI headers
+            document.getElementById('quiz-title').textContent = session.title;
+            document.getElementById('quiz-total-num').textContent = session.questions.length;
+
+            const badge = document.getElementById('quiz-mode-badge');
+            const lifelineBtn = document.getElementById('btn-lifeline-5050');
+
+            if (session.mode === 'practice') {
+                badge.textContent = 'Оқу режимі';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300';
+                lifelineBtn.classList.remove('hidden');
+                document.getElementById('lifeline-count').textContent = session.lifelinesLeft;
+            } else {
+                badge.textContent = 'Емтихан режимі';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+                lifelineBtn.classList.add('hidden');
+            }
+
+            // Switch to quiz view
+            ['view-home', 'view-results', 'view-bank'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('view-quiz').classList.remove('hidden');
+
+            startQuizTimer();
+            renderQuestionGrid();
+            renderCurrentQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startQuizTimer() {
+            updateTimerDisplay();
+            session.timerInterval = setInterval(() => {
+                if (session.mode === 'exam') {
+                    session.timerSeconds--;
+                    if (session.timerSeconds <= 0) {
+                        clearInterval(session.timerInterval);
+                        showToast('Емтихан уақыты аяқталды!', 'warning');
+                        finishQuiz();
+                        return;
+                    }
+                } else {
+                    // Practice mode counts elapsed time or remaining time; let's count down gently or count up
+                    session.timerSeconds = Math.floor((Date.now() - session.startTime) / 1000);
+                }
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const totalSec = session.mode === 'exam'
+                ? Math.max(0, session.timerSeconds)
+                : Math.floor((Date.now() - session.startTime) / 1000);
+            const mins = Math.floor(totalSec / 60).toString().padStart(2, '0');
+            const secs = (totalSec % 60).toString().padStart(2, '0');
+            document.getElementById('quiz-timer').textContent = `${mins}:${secs}`;
+        }
+
+        function renderCurrentQuestion() {
+            const idx = session.currentIndex;
+            const q = session.questions[idx];
+            const userAnswer = session.userAnswers[idx];
+            const isAnswered = userAnswer !== undefined;
+            const eliminated = session.eliminatedOptions[idx] || [];
+
+            document.getElementById('quiz-current-num').textContent = idx + 1;
+            document.getElementById('question-original-id').textContent = `Базадағы №${q.id} сұрақ`;
+            document.getElementById('question-text').textContent = `${idx + 1}. ${q.text}`;
+
+            // Bookmark button state
+            const isBookmarked = appState.bookmarkIds.includes(q.id);
+            const bmBtn = document.getElementById('btn-bookmark-current');
+            if (isBookmarked) {
+                bmBtn.className = 'p-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 transition-colors flex items-center gap-1.5 text-xs font-bold';
+                bmBtn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 fill-amber-500"></i><span>Сақталған</span>`;
+            } else {
+                bmBtn.className = 'p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300';
+                bmBtn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4"></i><span>Сақтау</span>`;
+            }
+
+            // Render Options
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, optIdx) => {
+                const isEliminated = eliminated.includes(optIdx);
+                const btn = document.createElement('button');
+                btn.disabled = isEliminated || (session.mode === 'practice' && isAnswered);
+
+                let baseClass = 'w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 group ';
+                let badgeClass = 'w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold transition-colors ';
+
+                if (isEliminated) {
+                    baseClass += 'opacity-35 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 cursor-not-allowed line-through';
+                    badgeClass += 'bg-slate-200 dark:bg-slate-800 text-slate-500';
+                } else if (session.mode === 'practice' && isAnswered) {
+                    if (optIdx === q.correctIndex) {
+                        baseClass += 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100';
+                        badgeClass += 'bg-emerald-500 text-white';
+                    } else if (optIdx === userAnswer) {
+                        baseClass += 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100';
+                        badgeClass += 'bg-rose-500 text-white';
+                    } else {
+                        baseClass += 'border-slate-200/70 dark:border-slate-800 opacity-60';
+                        badgeClass += 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                    }
+                } else if (session.mode === 'exam' && userAnswer === optIdx) {
+                    baseClass += 'border-primary-600 bg-primary-50/70 dark:bg-primary-950/40 text-primary-950 dark:text-primary-100';
+                    badgeClass += 'bg-primary-600 text-white';
+                } else {
+                    baseClass += 'border-slate-200 dark:border-slate-800 hover:border-primary-400 dark:hover:border-primary-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/50';
+                    badgeClass += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:bg-primary-100 group-hover:text-primary-700';
+                }
+
+                btn.className = baseClass;
+                btn.onclick = () => selectOption(optIdx);
+
+                btn.innerHTML = `
+                    <span class="${badgeClass}">${letters[optIdx]}</span>
+                    <span class="text-sm sm:text-base font-medium leading-snug pt-0.5 flex-1">${optText}</span>
+                `;
+                optsContainer.appendChild(btn);
+            });
+
+            // Explanation box (Practice mode only after answering)
+            const expBox = document.getElementById('explanation-box');
+            if (session.mode === 'practice' && isAnswered) {
+                document.getElementById('explanation-text').textContent = q.explanation;
+                expBox.classList.remove('hidden');
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Prev / Next button states
+            document.getElementById('btn-prev-q').disabled = idx === 0;
+            const nextBtn = document.getElementById('btn-next-q');
+            if (idx === session.questions.length - 1) {
+                nextBtn.innerHTML = `<span>Тестті аяқтау</span><i data-lucide="check" class="w-4 h-4"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Келесі</span><i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+            }
+
+            updateQuestionGridHighlight();
+            lucide.createIcons();
+        }
+
+        function selectOption(optIdx) {
+            const idx = session.currentIndex;
+            const q = session.questions[idx];
+
+            // In practice mode, prevent changing answer once selected
+            if (session.mode === 'practice' && session.userAnswers[idx] !== undefined) return;
+
+            session.userAnswers[idx] = optIdx;
+
+            // Update global stats immediately in practice mode
+            if (session.mode === 'practice') {
+                const isCorrect = optIdx === q.correctIndex;
+                appState.totalAttempts++;
+                if (isCorrect) {
+                    appState.totalCorrectAttempts++;
+                    if (!appState.masteredIds.includes(q.id)) {
+                        appState.masteredIds.push(q.id);
+                    }
+                    // Remove from mistakes if mastered
+                    appState.mistakeIds = appState.mistakeIds.filter(id => id !== q.id);
+                } else {
+                    if (!appState.mistakeIds.includes(q.id)) {
+                        appState.mistakeIds.push(q.id);
+                    }
+                }
+                saveState();
+            }
+
+            renderCurrentQuestion();
+        }
+
+        function useLifeline5050() {
+            if (session.mode !== 'practice') return;
+            const idx = session.currentIndex;
+            if (session.userAnswers[idx] !== undefined) {
+                showToast('Бұл сұраққа жауап беріліп қойған!', 'warning');
+                return;
+            }
+            if (session.eliminatedOptions[idx]) {
+                showToast('Бұл сұрақта 50/50 көмегі қолданылды!', 'warning');
+                return;
+            }
+            if (session.lifelinesLeft <= 0) {
+                showToast('50/50 көмек мүмкіндігі таусылды!', 'error');
+                return;
+            }
+
+            const q = session.questions[idx];
+            const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correctIndex);
+            // Shuffle wrong indices and pick 2 to eliminate
+            wrongIndices.sort(() => Math.random() - 0.5);
+            session.eliminatedOptions[idx] = [wrongIndices[0], wrongIndices[1]];
+            session.lifelinesLeft--;
+            document.getElementById('lifeline-count').textContent = session.lifelinesLeft;
+
+            showToast('Екі қате нұсқа алынып тасталды!', 'info');
+            renderCurrentQuestion();
+        }
+
+        function toggleBookmarkCurrent() {
+            const q = session.questions[session.currentIndex];
+            const exists = appState.bookmarkIds.includes(q.id);
+            if (exists) {
+                appState.bookmarkIds = appState.bookmarkIds.filter(id => id !== q.id);
+                showToast('Таңдаулылардан өшірілді', 'info');
+            } else {
+                appState.bookmarkIds.push(q.id);
+                showToast('Таңдаулы сұрақтарға сақталды', 'success');
+            }
+            saveState();
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (session.currentIndex > 0) {
+                session.currentIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (session.currentIndex < session.questions.length - 1) {
+                session.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function jumpToQuestion(index) {
+            session.currentIndex = index;
+            renderCurrentQuestion();
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+
+            session.questions.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.id = `q-grid-btn-${i}`;
+                btn.textContent = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+                btn.className = 'h-9 rounded-xl text-xs font-bold transition-all border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                grid.appendChild(btn);
+            });
+            updateQuestionGridHighlight();
+        }
+
+        function updateQuestionGridHighlight() {
+            let answeredCount = 0;
+            session.questions.forEach((q, i) => {
+                const btn = document.getElementById(`q-grid-btn-${i}`);
+                if (!btn) return;
+                const ans = session.userAnswers[i];
+                const isCurrent = i === session.currentIndex;
+
+                if (ans !== undefined) answeredCount++;
+
+                let cls = 'h-9 rounded-xl text-xs font-bold transition-all ';
+                if (isCurrent) {
+                    cls += 'ring-2 ring-primary-500 ring-offset-1 dark:ring-offset-slate-900 ';
+                }
+
+                if (ans === undefined) {
+                    cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700';
+                } else if (session.mode === 'practice') {
+                    if (ans === q.correctIndex) {
+                        cls += 'bg-emerald-500 text-white';
+                    } else {
+                        cls += 'bg-rose-500 text-white';
+                    }
+                } else {
+                    cls += 'bg-primary-600 text-white';
+                }
+                btn.className = cls;
+            });
+
+            document.getElementById('navigator-answered-count').textContent = `${answeredCount} / ${session.questions.length}`;
+        }
+
+        function exitQuiz() {
+            const answeredCount = Object.keys(session.userAnswers).length;
+            if (answeredCount > 0 && answeredCount < session.questions.length) {
+                openModal(
+                    'Тесттен шығу',
+                    'Тест әлі аяқталған жоқ. Басты бетке оралғыңыз келе ме?',
+                    () => navigate('home')
+                );
+            } else {
+                navigate('home');
+            }
+        }
+
+        // =========================================================================
+        // FINISH QUIZ & ANALYTICS
+        // =========================================================================
+        function finishQuiz() {
+            clearInterval(session.timerInterval);
+            session.active = false;
+
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            session.questions.forEach((q, idx) => {
+                const ans = session.userAnswers[idx];
+                const isCorrect = ans === q.correctIndex;
+
+                if (isCorrect) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+
+                // If Exam mode, record statistics now upon submission
+                if (session.mode === 'exam' && ans !== undefined) {
+                    appState.totalAttempts++;
+                    if (isCorrect) {
+                        appState.totalCorrectAttempts++;
+                        if (!appState.masteredIds.includes(q.id)) appState.masteredIds.push(q.id);
+                        appState.mistakeIds = appState.mistakeIds.filter(id => id !== q.id);
+                    } else {
+                        if (!appState.mistakeIds.includes(q.id)) appState.mistakeIds.push(q.id);
+                    }
+                }
+            });
+
+            // Save best section score if applicable
+            if (session.sectionId) {
+                const prevBest = appState.sectionScores[session.sectionId]?.best || 0;
+                if (correctCount > prevBest) {
+                    appState.sectionScores[session.sectionId] = {
+                        best: correctCount,
+                        total: session.questions.length
+                    };
+                }
+            }
+            saveState();
+
+            const total = session.questions.length;
+            const pct = Math.round((correctCount / total) * 100);
+            const elapsedSec = Math.floor((Date.now() - session.startTime) / 1000);
+            const mins = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
+            const secs = (elapsedSec % 60).toString().padStart(2, '0');
+
+            // Populate Results UI
+            document.getElementById('res-percent').textContent = `${pct}%`;
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-wrong').textContent = wrongCount;
+            document.getElementById('res-time').textContent = `${mins}:${secs}`;
+
+            const heading = document.getElementById('result-heading');
+            const subheading = document.getElementById('result-subheading');
+            if (pct >= 85) {
+                heading.textContent = 'Тамаша нәтиже! Өте жоғары деңгей!';
+                subheading.textContent = `${session.title} бойынша біліміңіз өте жоғары.`;
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                }
+            } else if (pct >= 65) {
+                heading.textContent = 'Жақсы нәтиже!';
+                subheading.textContent = 'Қате жіберілген сұрақтарды тағы бір рет пысықтап шығыңыз.';
+            } else {
+                heading.textContent = 'Дайындықты күшейту қажет';
+                subheading.textContent = 'Төмендегі түсіндірмелерді оқып, қателермен жұмыс жасаңыз.';
+            }
+
+            const retryWrongBtn = document.getElementById('btn-retry-wrong');
+            if (wrongCount > 0) {
+                retryWrongBtn.classList.remove('hidden');
+            } else {
+                retryWrongBtn.classList.add('hidden');
+            }
+
+            ['view-home', 'view-quiz', 'view-bank'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById('view-results').classList.remove('hidden');
+
+            filterResultReview('all');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function filterResultReview(filterType) {
+            const list = document.getElementById('result-review-list');
+            list.innerHTML = '';
+
+            session.questions.forEach((q, idx) => {
+                const ans = session.userAnswers[idx];
+                const isCorrect = ans === q.correctIndex;
+                if (filterType === 'wrong' && isCorrect) return;
+
+                const userText = ans !== undefined ? q.options[ans] : 'Жауап берілмеген';
+                const correctText = q.options[q.correctIndex];
+
+                const item = document.createElement('div');
+                item.className = `p-4 sm:p-5 rounded-2xl border ${isCorrect ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/20'} space-y-2`;
+
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">${idx + 1}. ${q.text}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300'}">
+                            ${isCorrect ? 'Дұрыс' : 'Қате'}
+                        </span>
+                    </div>
+                    <div class="text-xs sm:text-sm space-y-1">
+                        <p class="${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                            <strong>Сіздің жауабыңыз:</strong> ${userText}
+                        </p>
+                        ${!isCorrect ? `<p class="text-emerald-700 dark:text-emerald-400"><strong>Дұрыс жауап:</strong> ${correctText}</p>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/60 dark:border-slate-800">
+                        💡 ${q.explanation}
+                    </p>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function retrySessionMistakes() {
+            const wrongRawIds = session.questions
+                .filter((q, idx) => session.userAnswers[idx] !== q.correctIndex)
+                .map(q => q.id);
+
+            const rawSlice = RAW_QUESTIONS.filter(r => wrongRawIds.includes(r[0]));
+            if (rawSlice.length === 0) return;
+
+            initQuizSession({
+                title: `Қателерді қайта тапсыру (${rawSlice.length} сұрақ)`,
+                sectionId: null,
+                mode: 'practice',
+                rawQuestions: rawSlice,
+                durationMinutes: Math.max(10, rawSlice.length)
+            });
+        }
+
+        function restartCurrentQuiz() {
+            const currentIds = session.questions.map(q => q.id);
+            const rawSlice = RAW_QUESTIONS.filter(r => currentIds.includes(r[0]));
+            initQuizSession({
+                title: session.title,
+                sectionId: session.sectionId,
+                mode: session.mode,
+                rawQuestions: rawSlice,
+                durationMinutes: rawSlice.length
+            });
+        }
+
+        // =========================================================================
+        // QUESTION BANK (ALL 300 SEARCH & STUDY)
+        // =========================================================================
+        function toggleBankAnswers() {
+            showBankAnswers = !showBankAnswers;
+            renderQuestionBank();
+        }
+
+        function renderQuestionBank() {
+            const query = document.getElementById('bank-search-input').value.trim().toLowerCase();
+            const secVal = document.getElementById('bank-section-filter').value;
+            const list = document.getElementById('bank-list');
+            list.innerHTML = '';
+
+            let filtered = RAW_QUESTIONS;
+            if (secVal !== 'all') {
+                const secId = parseInt(secVal, 10);
+                const start = (secId - 1) * 50 + 1;
+                const end = secId * 50;
+                filtered = filtered.filter(q => q[0] >= start && q[0] <= end);
+            }
+
+            if (query) {
+                filtered = filtered.filter(q =>
+                    q[1].toLowerCase().includes(query) ||
+                    q[2].toLowerCase().includes(query) ||
+                    q[4].toLowerCase().includes(query) ||
+                    String(q[0]) === query
+                );
+            }
+
+            document.getElementById('bank-results-info').textContent = `Табылды: ${filtered.length} сұрақ`;
+
+            filtered.forEach(item => {
+                const [id, text, correct, , explanation] = item;
+                const isBookmarked = appState.bookmarkIds.includes(id);
+
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 text-xs font-extrabold flex-shrink-0">
+                                №${id}
+                            </span>
+                            <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
+                                ${text}
+                            </h4>
+                        </div>
+                        <button onclick="toggleBankBookmark(${id})" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 transition-colors flex-shrink-0" title="Таңдаулыға қосу">
+                            <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'text-amber-500 fill-amber-500' : ''}"></i>
+                        </button>
+                    </div>
+                    <div class="${showBankAnswers ? 'block' : 'hidden'} pl-0 sm:pl-11 space-y-1.5 pt-1">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i>
+                            <span>${correct}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            ${explanation}
+                        </p>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleBankBookmark(id) {
+            if (appState.bookmarkIds.includes(id)) {
+                appState.bookmarkIds = appState.bookmarkIds.filter(x => x !== id);
+            } else {
+                appState.bookmarkIds.push(id);
+            }
+            saveState();
+            renderQuestionBank();
+        }
+
+        // =========================================================================
+        // MODAL & KEYBOARD SHORTCUTS
+        // =========================================================================
+        let modalCallback = null;
+
+        function openModal(title, body, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            modalCallback = onConfirm;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalCallback = null;
+        }
+
+        document.getElementById('modal-confirm-btn').onclick = () => {
+            if (modalCallback) modalCallback();
+            closeModal();
+        };
+
+        function confirmResetProgress() {
+            openModal(
+                'Статистиканы нөлдеу',
+                'Барлық меңгерілген сұрақтар, нәтижелер және қателер тарихы өшіріледі. Жалғастырасыз ба?',
+                () => {
+                    appState.masteredIds = [];
+                    appState.mistakeIds = [];
+                    appState.bookmarkIds = [];
+                    appState.totalAttempts = 0;
+                    appState.totalCorrectAttempts = 0;
+                    appState.sectionScores = {};
+                    saveState();
+                    renderBlocksGrid();
+                    showToast('Барлық статистика сәтті нөлденді', 'info');
+                }
+            );
+        }
+
+        // Keyboard shortcuts during active quiz
+        document.addEventListener('keydown', (e) => {
+            if (!session.active) return;
+            if (['1', '2', '3', '4'].includes(e.key)) {
+                const idx = parseInt(e.key, 10) - 1;
+                selectOption(idx);
+            } else if (e.key === 'ArrowRight') {
+                nextQuestion();
+            } else if (e.key === 'ArrowLeft') {
+                prevQuestion();
+            }
+        });
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setGlobalMode(appState.globalMode);
+            navigate('home');
+        });
+    </script>
+</body>
+</html>
+```
